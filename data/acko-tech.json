@@ -1,0 +1,111 @@
+{
+  "company_name": "ACKO TECHNOLOGY & SERVICES LIMITED",
+  "slug": "acko-tech",
+  "filing_type": "DRHP",
+  "extracted_at": "2026-12-24T21:30:11.927637+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 1250.0,
+    "ofs_cr": null,
+    "ofs_shares": 19000000,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Investment in Subsidiaries AGIL and ALIL for augmentation of capital base and maintenance of current solvency levels: ₹8,000.00 million",
+      "Expenditure towards payment of salaries for product engineering, AI and technology development team: ₹1,500.00 million",
+      "Funding inorganic growth through unidentified acquisitions and general corporate purposes: amount to be finalized"
+    ],
+    "source_page": 164
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 1780.78,
+      "pat_cr": -424.697,
+      "total_debt_cr": null,
+      "source_page": 95
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 2274.686,
+      "pat_cr": -321.795,
+      "total_debt_cr": null,
+      "source_page": 95
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 2953.496,
+      "pat_cr": -225.933,
+      "total_debt_cr": null,
+      "source_page": 95
+    }
+  ],
+  "litigation": {
+    "company_cases_count": 6,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": 12,
+    "total_amount_involved_cr": 420.785,
+    "source_page": 48
+  },
+  "top_risk_factors": [
+    {
+      "category": "Losses",
+      "headline": "Consistent losses in recent fiscals",
+      "detail": "Company incurred loss of ₹(4,246.97) million in FY24, ₹(3,217.95) million in FY25, ₹(2,259.33) million in FY26 and ₹(1,141.50) million in six months ended Sep 30, 2026.",
+      "source_page": 35
+    },
+    {
+      "category": "Regulatory",
+      "headline": "IRDAI regulatory compliance and EoM limits",
+      "detail": "AGIL exceeded allowable Expenses of Management limits; IRDAI rejected forbearance for FY2024-25 and directed no new places of business for six months from August 19, 2026 order.",
+      "source_page": 36
+    },
+    {
+      "category": "Underwriting",
+      "headline": "Underwriting and pricing risk affects profitability",
+      "detail": "Loss Ratio for General Insurance business was 66.24% in FY24, 64.87% in FY25, 62.34% in FY26 and 63.61% in six months ended Sep 30, 2026.",
+      "source_page": 38
+    },
+    {
+      "category": "Regulatory",
+      "headline": "IRDAI inspections and penalties against subsidiaries",
+      "detail": "IRDAI imposed penalty of ₹10.00 million on AGIL dated May 19, 2025 for outsourcing violations; AGIL appealed before SAT. Multiple show cause notices pending.",
+      "source_page": 40
+    },
+    {
+      "category": "Solvency",
+      "headline": "Insurance subsidiaries must maintain solvency ratio",
+      "detail": "IRDAI control level of solvency is 1.50x. AGIL solvency ratio was 1.66x as of Sep 30, 2026; ALIL was 2.04x.",
+      "source_page": 42
+    },
+    {
+      "category": "Customer Concentration",
+      "headline": "Dependence on Motor insurance business",
+      "detail": "Motor insurance contributed 40.63%, 47.30% and 43.56% of Total GWP in Fiscals 2026, 2025 and 2024 respectively.",
+      "source_page": 44
+    },
+    {
+      "category": "Customer Concentration",
+      "headline": "Revenue and investment concentration in subsidiaries",
+      "detail": "General Insurance insurance revenue was 95.96% to 99.42% of total insurance revenue; majority of investments in fixed income products.",
+      "source_page": 45
+    },
+    {
+      "category": "Customer Concentration",
+      "headline": "Reliance on embedded distribution partners",
+      "detail": "Embedded insurance GWP was 35.72% to 40.06% of Total GWP; partner relationships are non-exclusive and may not be renewed.",
+      "source_page": 46
+    },
+    {
+      "category": "Regulatory",
+      "headline": "Proposed IRDAI commission caps may affect distribution",
+      "detail": "IRDAI consultation paper proposes caps on commission for credit-linked and point-of-sale products, which contributed 30.46% of GWP in FY26.",
+      "source_page": 47
+    },
+    {
+      "category": "Litigation",
+      "headline": "Outstanding litigation involving company, directors and subsidiaries",
+      "detail": "Against subsidiaries: 7 tax, 3 regulatory and 2 other material proceedings involving aggregate ₹4,198.56 million; against company: 6 tax proceedings involving ₹9.29 million.",
+      "source_page": 48
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}

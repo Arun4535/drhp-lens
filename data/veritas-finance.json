@@ -1,0 +1,97 @@
+{
+  "company_name": "Veritas Finance Limited",
+  "slug": "veritas-finance",
+  "filing_type": "DRHP",
+  "extracted_at": "2026-12-24T21:47:28.599436+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 900.0,
+    "ofs_cr": null,
+    "ofs_shares": 8078966,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Augmenting our capital base to meet future business requirements of our Company towards onward lending"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 1848.604,
+      "pat_cr": 330.395,
+      "total_debt_cr": 7374.097,
+      "source_page": 78
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 1557.4,
+      "pat_cr": 295.112,
+      "total_debt_cr": 5629.242,
+      "source_page": 78
+    },
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 1117.493,
+      "pat_cr": 245.052,
+      "total_debt_cr": 3995.807,
+      "source_page": 78
+    }
+  ],
+  "litigation": {
+    "company_cases_count": 14,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": null,
+    "total_amount_involved_cr": 8.872,
+    "source_page": 44
+  },
+  "top_risk_factors": [
+    {
+      "category": "Credit Risk",
+      "headline": "High exposure to first-time borrowers",
+      "detail": "As of September 30, 2026, 19.35% of Loans (AUM) consisted of loans to first-time borrowers; non-performing assets among these borrowers amounted to ₹624.12 million (3.06% of Loans (AUM) disbursed to first-time borrowers).",
+      "source_page": 28
+    },
+    {
+      "category": "Asset Quality",
+      "headline": "Gross Carrying Amount – Loans – Stage 3 (NPAs)",
+      "detail": "Gross Carrying Amount – Loans – Stage 3 aggregated to ₹2,464.24 million as of September 30, 2026 (₹2,264.00 million as of March 31, 2026); DPD 90+ loans were 2.34% of total Loans (AUM).",
+      "source_page": 28
+    },
+    {
+      "category": "Debt",
+      "headline": "Substantial borrowings and lender concentration",
+      "detail": "Total borrowings as of September 30, 2026 were ₹89,089.69 million; five most significant lenders accounted for 35.59% and ten most significant lenders for 54.79% of total borrowings.",
+      "source_page": 31
+    },
+    {
+      "category": "Geographic Concentration",
+      "headline": "Operations concentrated in five states",
+      "detail": "84.33% of branches, 94.19% of loan disbursements and 92.49% of Loans (AUM) are concentrated in Tamil Nadu, Andhra Pradesh, Telangana, Karnataka and West Bengal as of September 30, 2026.",
+      "source_page": 48
+    },
+    {
+      "category": "Litigation",
+      "headline": "Outstanding criminal proceedings against the Company",
+      "detail": "Outstanding criminal proceedings initiated against the Company relating to loan collection efforts by employees; matters pending at different levels of adjudication before courts.",
+      "source_page": 37
+    },
+    {
+      "category": "Regulatory",
+      "headline": "RBI inspections and regulatory compliance",
+      "detail": "Subject to periodic RBI inspections; observations made in FY2019 and FY2022; Select Scope Inspection for FY2025 conducted with no open observations as of the date of the Red Herring Prospectus.",
+      "source_page": 36
+    },
+    {
+      "category": "Interest Rate Risk",
+      "headline": "Volatility in interest rates and variable-rate borrowings",
+      "detail": "72.94% of total borrowings as of September 30, 2026 were variable rate instruments; net interest margin declined from 15.83% in FY24 to 14.06% in FY26.",
+      "source_page": 34
+    },
+    {
+      "category": "Capital Adequacy",
+      "headline": "Maintenance of CRAR and regulatory ratios",
+      "detail": "CRAR was 29.12% as of September 30, 2026 against minimum regulatory requirement of 15%; Tier I capital was 29.12%.",
+      "source_page": 44
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}

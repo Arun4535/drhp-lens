@@ -1,0 +1,109 @@
+{
+  "company_name": "Oravel Stays Limited",
+  "slug": "oravel-stays-prospectus",
+  "filing_type": "RHP",
+  "extracted_at": "2026-12-24T21:44:38.684894+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 3350.0,
+    "ofs_cr": null,
+    "ofs_shares": null,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Fresh Issue of 2,576,987,179 equity shares of face value ₹1 each aggregating to ₹3,350.00 Crores"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 9357.984,
+      "pat_cr": 994.184,
+      "total_debt_cr": 7809.556,
+      "source_page": 139
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 6252.831,
+      "pat_cr": 244.822,
+      "total_debt_cr": 7144.051,
+      "source_page": 139
+    },
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 5388.789,
+      "pat_cr": 229.579,
+      "total_debt_cr": 3602.972,
+      "source_page": 139
+    }
+  ],
+  "litigation": {
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": null,
+    "total_amount_involved_cr": 168.8,
+    "source_page": 73
+  },
+  "top_risk_factors": [
+    {
+      "category": "Revenue Concentration",
+      "headline": "Significant portion of revenue derived from outside India",
+      "detail": "Revenue from operations from outside India were 86.48%, 82.78%, 83.99%, 79.92% and 77.66% for the three months ended June 30, 2026 and June 30, 2025, and Fiscals 2026, 2025 and 2024 respectively.",
+      "source_page": 37
+    },
+    {
+      "category": "Revenue Concentration",
+      "headline": "Revenue concentrated in accommodation services and commission from bookings",
+      "detail": "Sale of accommodation services contributed 56.30%, 54.08%, 53.94%, 61.17% and 63.86% and commission from bookings and royalty income contributed 31.04%, 30.88%, 32.59%, 24.98% and 24.94% for the respective periods.",
+      "source_page": 38
+    },
+    {
+      "category": "Acquisition Integration",
+      "headline": "Risks from integration of acquired companies including G6 Hospitality",
+      "detail": "Acquired G6 Hospitality for ₹42,740.68 million, K&J Consulting for ₹7,548.62 million, and Key Flickers for ₹3,376.80 million; integration challenges may prevent realization of intended benefits.",
+      "source_page": 39
+    },
+    {
+      "category": "Profitability",
+      "headline": "Profitability significantly increased by tax credits; may incur losses in future",
+      "detail": "Restated profit for Fiscal 2026 was ₹9,941.84 million, significantly increased by deferred tax credit of ₹(6,776.44) million; restated loss before tax was ₹(4,893.16) million for Fiscal 2025.",
+      "source_page": 44
+    },
+    {
+      "category": "Debt",
+      "headline": "Substantial indebtedness of ₹84,760.69 million as of September 30, 2026",
+      "detail": "Total borrowings of ₹84,760.69 million; gearing ratio ranged from 61.88% to 68.92%; debt covenants restrict business flexibility.",
+      "source_page": 70
+    },
+    {
+      "category": "Litigation",
+      "headline": "CCI penalty of ₹1,688.00 million; appeal pending before NCLAT",
+      "detail": "CCI imposed penalty of ₹1,688.00 million on the Company for anti-competitive arrangement; Company has filed appeal before NCLAT which has been admitted.",
+      "source_page": 73
+    },
+    {
+      "category": "Litigation",
+      "headline": "Zostel dispute may require issuance or transfer of up to 7% shareholding",
+      "detail": "Arbitrator held term sheet binding; High Court set aside award; Zostel appealed; if Zostel succeeds, Company may be required to issue or transfer up to 7% of shareholding or pay equivalent monetary value.",
+      "source_page": 43
+    },
+    {
+      "category": "Intellectual Property",
+      "headline": "Pending trademark applications and opposition may affect brand protection",
+      "detail": "As of the date of the Prospectus, the Company has 35 pending trademark applications in India, of which 22 have been objected; 344 registered trademarks outside India with six expired and pending renewal.",
+      "source_page": 45
+    },
+    {
+      "category": "Regulatory Compliance",
+      "headline": "Delays in payment of statutory dues in the past",
+      "detail": "Delays in payment of TDS and other statutory dues; one instance of TDS delay of ₹0.06 million for 30 days in period ended March 31, 2025.",
+      "source_page": 79
+    },
+    {
+      "category": "Related Party Transactions",
+      "headline": "Related party transactions may involve conflicts of interest",
+      "detail": "Total RPT inflows of ₹2,452.76 million (8.50% of total income) and outflows of ₹1,452.96 million (5.04%) for the three months ended June 30, 2026.",
+      "source_page": 80
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}
