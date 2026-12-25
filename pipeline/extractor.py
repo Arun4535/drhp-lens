@@ -16,7 +16,6 @@ load_dotenv()
 
 # Ordered fallback chain of OpenRouter free high-context models
 FREE_MODELS = [
-    "nvidia/nemotron-3-ultra-550b-a55b:free",  # 1M context, strongest reasoning
     "nvidia/nemotron-3.5-super-vl:free",       # 1M context, strong document parsing
     "nvidia/nemotron-3.5-lightning:free",      # 1M context, fast fallback
     "openrouter/free",                         # Auto-router (up to 200K context)

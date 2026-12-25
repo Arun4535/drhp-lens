@@ -1,0 +1,98 @@
+{
+  "company_name": "Oravel Stays Limited",
+  "slug": "oravel-stays",
+  "filing_type": "RHP",
+  "extracted_at": "2026-12-24T22:15:12.452354+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 3350.0,
+    "ofs_cr": null,
+    "ofs_shares": null,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Fresh Issue of 2,576,987,179 equity shares of face value ₹1 each aggregating to ₹33,500.00 million"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 9357.984,
+      "pat_cr": 994.184,
+      "total_debt_cr": 7809.556,
+      "source_page": 139
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 6252.831,
+      "pat_cr": 244.822,
+      "total_debt_cr": 7144.051,
+      "source_page": 139
+    },
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 5388.789,
+      "pat_cr": 229.579,
+      "total_debt_cr": 3602.972,
+      "source_page": 139
+    }
+  ],
+  "litigation": {
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": null,
+    "total_amount_involved_cr": 710.681,
+    "source_page": 144
+  },
+  "board": "Mainboard",
+  "top_risk_factors": [
+    {
+      "category": "Customer Concentration",
+      "headline": "Significant revenue derived from outside India",
+      "detail": "Revenue from operations from outside India were 86.48%, 82.78%, 83.99%, 79.92% and 77.66% of revenue from operations for the three months ended June 30, 2026 and June 30, 2025, and Fiscals 2026, 2025 and 2024, respectively.",
+      "source_page": 37
+    },
+    {
+      "category": "Acquisition Integration",
+      "headline": "Integration risks from acquired companies including G6 Hospitality",
+      "detail": "In Fiscal 2025, the Company acquired G6 Hospitality for ₹42,740.68 million and K&J Consulting for ₹7,548.62 million, and in Fiscal 2026 acquired Key Flickers for ₹3,376.80 million. Integration involves operational, cultural and regulatory challenges and may not yield intended synergies.",
+      "source_page": 39
+    },
+    {
+      "category": "Debt",
+      "headline": "Substantial indebtedness of ₹84,760.69 million as of September 30, 2026",
+      "detail": "As of September 30, 2026, total borrowings were ₹84,760.69 million. Gearing Ratio was 61.88%, 66.16%, 62.57%, 68.92% and 68.71% as of June 30, 2026 and June 30, 2025, and March 31, 2026, 2025 and 2024, respectively.",
+      "source_page": 71
+    },
+    {
+      "category": "Litigation",
+      "headline": "CCI penalty of ₹1,688.00 million under Competition Act",
+      "detail": "CCI imposed a penalty of ₹1,688.00 million on the Company for anti-competitive arrangement. The Company has filed an appeal before the National Company Law Appellate Tribunal.",
+      "source_page": 73
+    },
+    {
+      "category": "Losses",
+      "headline": "Profitability significantly increased by deferred tax credits; may incur losses",
+      "detail": "Restated profit for Fiscal 2026 was ₹9,941.84 million, increased by deferred tax credit of ₹(6,776.44) million. Restated loss before tax was ₹(4,893.16) million for Fiscal 2025.",
+      "source_page": 43
+    },
+    {
+      "category": "Intellectual Property",
+      "headline": "Pending trademark applications and IP protection risks",
+      "detail": "As of the date of the Prospectus, the Company has 35 pending trademark applications in India, of which 22 have been objected. Across jurisdictions outside India, 192 trademark applications are pending registration out of which 14 have been opposed.",
+      "source_page": 45
+    },
+    {
+      "category": "Technology",
+      "headline": "Technology platform failures or outages could disrupt operations",
+      "detail": "The Company relies on computer systems, hardware, software and third-party providers. Any failure or capacity constraint could disrupt operations and have a material adverse effect.",
+      "source_page": 70
+    },
+    {
+      "category": "Litigation",
+      "headline": "Zostel dispute may require issuance of up to 7% shareholding",
+      "detail": "Arbitrator held term sheet with Zostel was binding; High Court set aside award. Zostel filed appeal. If Zostel succeeds, the Company may be required to issue or transfer up to seven per cent of its shareholding.",
+      "source_page": 42
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}

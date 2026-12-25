@@ -63,6 +63,7 @@ class DRHPReport(BaseModel):
     issue_structure: IssueStructure
     financials: List[FinancialYear] = Field(..., min_length=1)
     litigation: LitigationSummary
+    board: str = Field(default="Mainboard", description="'Mainboard' or 'SME'")
     top_risk_factors: List[CitedRiskFactor] = Field(..., min_length=3, max_length=10)
     disclaimer: str = Field(
         default="Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
