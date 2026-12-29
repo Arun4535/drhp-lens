@@ -1,0 +1,54 @@
+{
+  "company_name": "OSWAL CABLES LIMITED",
+  "slug": "oswal-cables",
+  "filing_type": "RHP",
+  "extracted_at": "2026-12-29T08:09:11.746497+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 300.0,
+    "ofs_cr": null,
+    "ofs_shares": 12736000,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Fresh Issue of up to [\u25cf] Equity Shares of face value \u20b9 5/- each aggregating up to \u20b9 3,000.00 million and Offer for Sale of up to 12,736,000 Equity Shares of face value \u20b9 5/- each"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "Not disclosed in provided excerpt",
+      "revenue_cr": null,
+      "pat_cr": null,
+      "total_debt_cr": null,
+      "source_page": 1
+    }
+  ],
+  "litigation": {
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": null,
+    "total_amount_involved_cr": null,
+    "source_page": 1
+  },
+  "board": "Mainboard",
+  "top_risk_factors": [
+    {
+      "category": "First Offer / Market Risk",
+      "headline": "First public issue with no prior trading market",
+      "detail": "This being the first public issue of the Equity Shares of our Company, there has been no formal market for the Equity Shares. No assurance can be given regarding an active or sustained trading in the Equity Shares nor regarding the price at which the Equity Shares will be traded after listing.",
+      "source_page": 1
+    },
+    {
+      "category": "General Investment Risk",
+      "headline": "Risk of losing entire investment",
+      "detail": "Investments in equity and equity-related securities involve a degree of risk and Bidders should not invest any funds in the Offer unless they can afford to take the risk of losing their entire investment.",
+      "source_page": 1
+    },
+    {
+      "category": "Regulatory Disclaimer",
+      "headline": "SEBI has not recommended or approved the Offer",
+      "detail": "The Equity Shares in the Offer have neither been recommended, nor approved by the Securities and Exchange Board of India (\u201cSEBI\u201d), nor does SEBI guarantee the accuracy or adequacy of the contents of the Red Herring Prospectus.",
+      "source_page": 1
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}

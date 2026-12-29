@@ -1,0 +1,56 @@
+{
+  "company_name": "SHRIRAM FOOD INDUSTRY LIMITED",
+  "slug": "shriram-food-industry",
+  "filing_type": "RHP",
+  "extracted_at": "2026-12-29T08:19:26.294123+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": null,
+    "ofs_cr": null,
+    "ofs_shares": 5200000,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Fresh issue of equity shares",
+      "Offer for sale by promoter shareholders",
+      "Book building process as per SEBI ICDR Regulations 2018"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": null,
+      "pat_cr": null,
+      "total_debt_cr": null,
+      "source_page": 1
+    }
+  ],
+  "litigation": {
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "subsidiary_cases_count": null,
+    "total_amount_involved_cr": null,
+    "source_page": 1
+  },
+  "board": "Mainboard",
+  "top_risk_factors": [
+    {
+      "category": "First Issue Risk",
+      "headline": "No formal market for Equity Shares since this is the first public issue",
+      "detail": "The DRHP states this being the first public issue of Equity Shares of our Company, there has been no formal market for the Equity Shares. The Floor Price, Cap Price and Offer Price... should not be considered to be indicative of the market price of the Equity Shares after the Equity Shares are listed.",
+      "source_page": 1
+    },
+    {
+      "category": "Market Trading Risk",
+      "headline": "No assurance of active or sustained trading post-listing",
+      "detail": "No assurance can be given regarding an active and/or sustained trading in the Equity Shares nor regarding the price at which the Equity Shares will be traded after listing.",
+      "source_page": 1
+    },
+    {
+      "category": "SEBI Regulatory Risk",
+      "headline": "Equity Shares not recommended or approved by SEBI",
+      "detail": "The Equity Shares in the Offer have not been recommended or approved by the Securities and Exchange Board of India (\u201cSEBI\u201d), nor does SEBI guarantee the accuracy or adequacy of the contents of this Red Herring Prospectus.",
+      "source_page": 1
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+}
