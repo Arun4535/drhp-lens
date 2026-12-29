@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T11:11:24.102998+00:00",
+  "updated_at": "2026-12-29T11:17:21.031209+00:00",
   "ipos": [
     {
       "company_name": "Oswal Cables Limited",
@@ -17,7 +17,7 @@
       "min_investment": null,
       "subscription": {
         "qib": 0.23,
-        "nii": 1.39,
+        "nii": 1.4,
         "retail": 0.94,
         "total": 0.77
       },
@@ -39,10 +39,10 @@
       "lot_size": null,
       "min_investment": null,
       "subscription": {
-        "qib": 7.96,
-        "nii": 2.2,
+        "qib": 8.02,
+        "nii": 2.23,
         "retail": 1.18,
-        "total": 4.4
+        "total": 4.47
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -63,9 +63,9 @@
       "min_investment": null,
       "subscription": {
         "qib": 0.67,
-        "nii": 3.26,
+        "nii": 3.28,
         "retail": 1.31,
-        "total": 2.43
+        "total": 2.44
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -88,7 +88,7 @@
         "qib": null,
         "nii": null,
         "retail": null,
-        "total": 175.5
+        "total": 178.96
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -202,22 +202,22 @@
       "listing_gain_pct": null
     },
     {
-      "company_name": "APPL Containers Limited",
-      "slug": "appl-containers",
-      "symbol": "APPLCONTNR",
-      "ticker": "APPLCONTNR.NS",
+      "company_name": "Carlsberg India Limited",
+      "slug": "carlsberg",
+      "symbol": "CARLINDIA",
+      "ticker": "CARLINDIA.NS",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
       "listing_date": "24-DEC-2026",
-      "price_band": "819",
-      "issue_price": 819.0,
+      "price_band": "425",
+      "issue_price": 425.0,
       "lot_size": null,
       "min_investment": null,
       "subscription": null,
-      "listing_price": 868.95,
-      "listing_gain_pct": 6.1
+      "listing_price": 505.0,
+      "listing_gain_pct": 18.82
     },
     {
       "company_name": "Hotel Polo Towers Limited",
@@ -238,6 +238,24 @@
       "listing_gain_pct": -14.33
     },
     {
+      "company_name": "APPL Containers Limited",
+      "slug": "appl-containers",
+      "symbol": "APPLCONTNR",
+      "ticker": "APPLCONTNR.NS",
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "24-DEC-2026",
+      "price_band": "819",
+      "issue_price": 819.0,
+      "lot_size": null,
+      "min_investment": null,
+      "subscription": null,
+      "listing_price": 868.95,
+      "listing_gain_pct": 6.1
+    },
+    {
       "company_name": "Ujin Pharma Limited",
       "slug": "ujin-pharma",
       "symbol": "UJINPHARMA",
@@ -254,24 +272,6 @@
       "subscription": null,
       "listing_price": 170.68,
       "listing_gain_pct": 11.56
-    },
-    {
-      "company_name": "Carlsberg India Limited",
-      "slug": "carlsberg",
-      "symbol": "CARLINDIA",
-      "ticker": "CARLINDIA.NS",
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "24-DEC-2026",
-      "price_band": "425",
-      "issue_price": 425.0,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": 505.0,
-      "listing_gain_pct": 18.82
     },
     {
       "company_name": "Harit Industries Limited",
@@ -364,24 +364,6 @@
       "listing_gain_pct": null
     },
     {
-      "company_name": "Oravel Stays Limited",
-      "slug": "oravel-stays",
-      "symbol": "PRISMOYO",
-      "ticker": "PRISMOYO.NS",
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "18-DEC-2026",
-      "price_band": "13",
-      "issue_price": 13.0,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": 16.11,
-      "listing_gain_pct": 23.92
-    },
-    {
       "company_name": "Atomberg Technologies Limited",
       "slug": "atomberg-technologies",
       "symbol": "ATOMBERG",
@@ -400,22 +382,22 @@
       "listing_gain_pct": 35.61
     },
     {
-      "company_name": "Lalbaba Engineering Limited",
-      "slug": "lalbaba-engineering",
-      "symbol": "LALBABA",
-      "ticker": "LALBABA.NS",
+      "company_name": "Oravel Stays Limited",
+      "slug": "oravel-stays",
+      "symbol": "PRISMOYO",
+      "ticker": "PRISMOYO.NS",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "17-DEC-2026",
-      "price_band": "422",
-      "issue_price": 422.0,
+      "listing_date": "18-DEC-2026",
+      "price_band": "13",
+      "issue_price": 13.0,
       "lot_size": null,
       "min_investment": null,
       "subscription": null,
-      "listing_price": 561.2,
-      "listing_gain_pct": 32.99
+      "listing_price": 16.11,
+      "listing_gain_pct": 23.92
     },
     {
       "company_name": "Social Worth Technologies Limited",
@@ -436,22 +418,22 @@
       "listing_gain_pct": 13.85
     },
     {
-      "company_name": "Incred Holdings Limited",
-      "slug": "incred-holdings",
-      "symbol": "INCRDFIN",
-      "ticker": "INCRDFIN.NS",
+      "company_name": "Lalbaba Engineering Limited",
+      "slug": "lalbaba-engineering",
+      "symbol": "LALBABA",
+      "ticker": "LALBABA.NS",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "16-DEC-2026",
-      "price_band": "130",
-      "issue_price": 130.0,
+      "listing_date": "17-DEC-2026",
+      "price_band": "422",
+      "issue_price": 422.0,
       "lot_size": null,
       "min_investment": null,
       "subscription": null,
-      "listing_price": 143.15,
-      "listing_gain_pct": 10.12
+      "listing_price": 561.2,
+      "listing_gain_pct": 32.99
     },
     {
       "company_name": "Veritas Finance Limited",
@@ -470,6 +452,24 @@
       "subscription": null,
       "listing_price": 299.6,
       "listing_gain_pct": -14.64
+    },
+    {
+      "company_name": "Incred Holdings Limited",
+      "slug": "incred-holdings",
+      "symbol": "INCRDFIN",
+      "ticker": "INCRDFIN.NS",
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "16-DEC-2026",
+      "price_band": "130",
+      "issue_price": 130.0,
+      "lot_size": null,
+      "min_investment": null,
+      "subscription": null,
+      "listing_price": 143.15,
+      "listing_gain_pct": 10.12
     },
     {
       "company_name": "9AEL29",
@@ -562,24 +562,6 @@
       "listing_gain_pct": 8.85
     },
     {
-      "company_name": "Yogiraj Powertech Limited",
-      "slug": "yogiraj-powertech",
-      "symbol": "YOGIRAJ",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "14-DEC-2026",
-      "price_band": "81",
-      "issue_price": 81.0,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": null,
-      "listing_gain_pct": null
-    },
-    {
       "company_name": "Shreyas Fabtech Limited",
       "slug": "shreyas-fabtech",
       "symbol": "SFABTECH",
@@ -598,22 +580,40 @@
       "listing_gain_pct": null
     },
     {
-      "company_name": "Integris Medtech Limited",
-      "slug": "integris-medtech",
-      "symbol": "INTEGRIS",
-      "ticker": "INTEGRIS.NS",
+      "company_name": "Yogiraj Powertech Limited",
+      "slug": "yogiraj-powertech",
+      "symbol": "YOGIRAJ",
+      "ticker": null,
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "14-DEC-2026",
+      "price_band": "81",
+      "issue_price": 81.0,
+      "lot_size": null,
+      "min_investment": null,
+      "subscription": null,
+      "listing_price": null,
+      "listing_gain_pct": null
+    },
+    {
+      "company_name": "TMC Transformers (India) Limited",
+      "slug": "tmc-transformers",
+      "symbol": "TMCINDIA",
+      "ticker": "TMCINDIA.NS",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
       "listing_date": "11-DEC-2026",
-      "price_band": "473",
-      "issue_price": 473.0,
+      "price_band": "642",
+      "issue_price": 642.0,
       "lot_size": null,
       "min_investment": null,
       "subscription": null,
-      "listing_price": 584.95,
-      "listing_gain_pct": 23.67
+      "listing_price": 778.95,
+      "listing_gain_pct": 21.33
     },
     {
       "company_name": "Travelstack Tech Limited",
@@ -634,22 +634,22 @@
       "listing_gain_pct": -18.11
     },
     {
-      "company_name": "TMC Transformers (India) Limited",
-      "slug": "tmc-transformers",
-      "symbol": "TMCINDIA",
-      "ticker": "TMCINDIA.NS",
+      "company_name": "Integris Medtech Limited",
+      "slug": "integris-medtech",
+      "symbol": "INTEGRIS",
+      "ticker": "INTEGRIS.NS",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
       "listing_date": "11-DEC-2026",
-      "price_band": "642",
-      "issue_price": 642.0,
+      "price_band": "473",
+      "issue_price": 473.0,
       "lot_size": null,
       "min_investment": null,
       "subscription": null,
-      "listing_price": 778.95,
-      "listing_gain_pct": 21.33
+      "listing_price": 584.95,
+      "listing_gain_pct": 23.67
     },
     {
       "company_name": "Shree Balajee Tapes and Packaging Limited",
