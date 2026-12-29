@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 // 1. Load all JSON files from ../data/ at build time
 const allModules = import.meta.glob('../../data/*.json', { eager: true });
@@ -53,8 +53,34 @@ const STATUS_BADGE = {
   Listed: 'bg-slate-800 text-slate-300 border-slate-700',
 };
 
+function BrandLogo() {
+  return (
+    <svg className="w-7 h-7 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect
+        width="32"
+        height="32"
+        rx="8"
+        className="fill-emerald-500/15 stroke-emerald-500/40"
+        strokeWidth="1.2"
+      />
+      <circle cx="14" cy="14" r="6.5" className="stroke-emerald-400" strokeWidth="2.4" />
+      <path d="M19 19L25 25" className="stroke-emerald-400" strokeWidth="2.4" strokeLinecap="round" />
+      <path
+        d="M11 16v-2.5M14 16v-4.5M17 16v-1.5"
+        className="stroke-emerald-300"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function App() {
-  const [selectedSlug, setSelectedSlug] = useState(null);
+  const [selectedSlug, setSelectedSlug] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('ipo');
+  });
+
   const [activeView, setActiveView] = useState(marketFeed.ipos.length > 0 ? 'market' : 'drhp');
   const [search, setSearch] = useState('');
   const [boardFilter, setBoardFilter] = useState('All');
@@ -63,7 +89,95 @@ export default function App() {
   const [riskFilter, setRiskFilter] = useState('All');
   const [sortConfig, setSortConfig] = useState({ key: 'fresh_issue', dir: 'desc' });
 
+  // Sync selectedSlug with ?ipo= URL query param without breaking browser Back/Forward
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const currentParam = url.searchParams.get('ipo');
+    if (currentParam === (selectedSlug || null)) return;
+
+    if (selectedSlug) {
+      url.searchParams.set('ipo', selectedSlug);
+    } else {
+      url.searchParams.delete('ipo');
+    }
+    window.history.pushState({}, '', url);
+  }, [selectedSlug]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      setSelectedSlug(params.get('ipo'));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const selectedReport = drhpReports.find((r) => r.slug === selectedSlug);
+
+  // Market & DRHP derived data (must stay above any conditional return)
+  const openCount = marketFeed.ipos.filter((i) => i.status === 'Open').length;
+  const upcomingCount = marketFeed.ipos.filter((i) => i.status === 'Upcoming').length;
+  const listedIpos = marketFeed.ipos.filter((i) => i.status === 'Listed');
+  const positiveListings = listedIpos.filter((i) => (i.listing_gain_pct ?? 0) > 0).length;
+
+  const visibleMarketIpos = useMemo(() => {
+    return marketFeed.ipos.filter((item) => {
+      const matchesSearch =
+        item.company_name.toLowerCase().includes(search.toLowerCase()) ||
+        (item.symbol || '').toLowerCase().includes(search.toLowerCase());
+      const matchesBoard = boardFilter === 'All' || item.board === boardFilter;
+      const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
+      return matchesSearch && matchesBoard && matchesStatus;
+    });
+  }, [search, boardFilter, statusFilter]);
+
+  const filingTypes = ['All', ...new Set(drhpReports.map((r) => r.filing_type))];
+
+  const visibleDrhpReports = useMemo(() => {
+    const filtered = drhpReports.filter((r) => {
+      const matchesSearch = r.company_name.toLowerCase().includes(search.toLowerCase());
+      const matchesBoard = boardFilter === 'All' || r.board === boardFilter;
+      const matchesType = typeFilter === 'All' || r.filing_type === typeFilter;
+      return matchesSearch && matchesBoard && matchesType;
+    });
+
+    const getSortValue = (r, key) => {
+      const latest = getLatestFinancial(r.financials);
+      switch (key) {
+        case 'fresh_issue':
+          return r.issue_structure.fresh_issue_cr ?? -Infinity;
+        case 'revenue':
+          return latest?.revenue_cr ?? -Infinity;
+        case 'pat':
+          return latest?.pat_cr ?? -Infinity;
+        case 'litigation':
+          return r.litigation.total_amount_involved_cr ?? -Infinity;
+        case 'risks':
+          return r.top_risk_factors.length;
+        default:
+          return 0;
+      }
+    };
+
+    return [...filtered].sort((a, b) => {
+      const valA = getSortValue(a, sortConfig.key);
+      const valB = getSortValue(b, sortConfig.key);
+      return sortConfig.dir === 'desc' ? valB - valA : valA - valB;
+    });
+  }, [search, boardFilter, typeFilter, sortConfig]);
+
+  const handleSort = (key) => {
+    setSortConfig((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
+        : { key, dir: 'desc' }
+    );
+  };
+
+  const sortIndicator = (key) => {
+    if (sortConfig.key !== key) return ' ↕';
+    return sortConfig.dir === 'desc' ? ' ↓' : ' ↑';
+  };
 
   // ---------- DETAIL VIEW (Single DRHP Breakdown) ----------
   if (selectedReport) {
@@ -263,78 +377,15 @@ export default function App() {
   }
 
   // ---------- HOME VIEW: MARKET FEED + DRHP SCANNER ----------
-  const openCount = marketFeed.ipos.filter((i) => i.status === 'Open').length;
-  const upcomingCount = marketFeed.ipos.filter((i) => i.status === 'Upcoming').length;
-  const listedIpos = marketFeed.ipos.filter((i) => i.status === 'Listed');
-  const positiveListings = listedIpos.filter((i) => (i.listing_gain_pct ?? 0) > 0).length;
-
-  const visibleMarketIpos = useMemo(() => {
-    return marketFeed.ipos.filter((item) => {
-      const matchesSearch =
-        item.company_name.toLowerCase().includes(search.toLowerCase()) ||
-        (item.symbol || '').toLowerCase().includes(search.toLowerCase());
-      const matchesBoard = boardFilter === 'All' || item.board === boardFilter;
-      const matchesStatus = statusFilter === 'All' || item.status === statusFilter;
-      return matchesSearch && matchesBoard && matchesStatus;
-    });
-  }, [search, boardFilter, statusFilter]);
-
-  const handleSort = (key) => {
-    setSortConfig((prev) =>
-      prev.key === key
-        ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
-        : { key, dir: 'desc' }
-    );
-  };
-
-  const sortIndicator = (key) => {
-    if (sortConfig.key !== key) return ' ↕';
-    return sortConfig.dir === 'desc' ? ' ↓' : ' ↑';
-  };
-
-  const filingTypes = ['All', ...new Set(drhpReports.map((r) => r.filing_type))];
-
-  const visibleDrhpReports = useMemo(() => {
-    const filtered = drhpReports.filter((r) => {
-      const matchesSearch = r.company_name.toLowerCase().includes(search.toLowerCase());
-      const matchesBoard = boardFilter === 'All' || r.board === boardFilter;
-      const matchesType = typeFilter === 'All' || r.filing_type === typeFilter;
-      return matchesSearch && matchesBoard && matchesType;
-    });
-
-    const getSortValue = (r, key) => {
-      const latest = getLatestFinancial(r.financials);
-      switch (key) {
-        case 'fresh_issue':
-          return r.issue_structure.fresh_issue_cr ?? -Infinity;
-        case 'revenue':
-          return latest?.revenue_cr ?? -Infinity;
-        case 'pat':
-          return latest?.pat_cr ?? -Infinity;
-        case 'litigation':
-          return r.litigation.total_amount_involved_cr ?? -Infinity;
-        case 'risks':
-          return r.top_risk_factors.length;
-        default:
-          return 0;
-      }
-    };
-
-    return [...filtered].sort((a, b) => {
-      const valA = getSortValue(a, sortConfig.key);
-      const valB = getSortValue(b, sortConfig.key);
-      return sortConfig.dir === 'desc' ? valB - valA : valA - valB;
-    });
-  }, [search, boardFilter, typeFilter, sortConfig]);
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
       <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo />
             <span className="text-lg font-bold tracking-tight text-emerald-400">DRHP Lens</span>
             <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
-              Mainboard & SME IPO Terminal
+              Mainboard &amp; SME IPO Terminal
             </span>
           </div>
           <div className="flex items-center gap-2 bg-slate-950 p-1 rounded-lg border border-slate-800">
@@ -346,7 +397,7 @@ export default function App() {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              Live & Listed ({marketFeed.ipos.length})
+              Live &amp; Listed ({marketFeed.ipos.length})
             </button>
             <button
               onClick={() => setActiveView('drhp')}
@@ -497,7 +548,7 @@ export default function App() {
                     <tr>
                       <td colSpan={7} className="px-5 py-10 text-center text-slate-400">
                         {marketFeed.ipos.length === 0
-                          ? 'Run python -m pipeline.nse_market_sync to load live NSE IPOs.'
+                          ? 'Run python -m pipeline.exchange_ipo_sync to load live NSE IPOs.'
                           : 'No IPOs match your filter.'}
                       </td>
                     </tr>
@@ -693,7 +744,7 @@ export default function App() {
         )}
 
         <footer className="text-xs text-slate-500 text-center pt-4 pb-8">
-          Automated factual extraction from public SEBI & Exchange filings for informational
+          Automated factual extraction from public SEBI &amp; Exchange filings for informational
           purposes only. Not SEBI-registered investment advice.
         </footer>
       </main>
