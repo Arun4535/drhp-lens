@@ -28,7 +28,7 @@ SECTION_PATTERNS = {
     ),
     "RISK_FACTORS": re.compile(r"\b(?:internal\s+)?risk\s+factors\b", re.IGNORECASE),
     "FINANCIAL_SUMMARY": re.compile(
-        r"\b(?:summary\s+of\s+restated|restated\s+(?:consolidated\s+)?financial)\b",
+        r"\b(?:summary\s+of\s+restated|restated\s+(?:consolidated\s+)?financial|financial\s+information)\b",
         re.IGNORECASE,
     ),
     "LITIGATION": re.compile(
@@ -36,7 +36,6 @@ SECTION_PATTERNS = {
     ),
 }
 
-# Number of pages to capture after each section start page
 SECTION_WINDOW_PAGES = {
     "THE_OFFER": 4,
     "OBJECTS_OF_OFFER": 5,
@@ -49,18 +48,30 @@ SECTION_WINDOW_PAGES = {
 
 def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     """
-    Scan the Table of Contents (pages 1-20) first, then fall back to body heading scans,
-    returning 1-indexed start pages for key RHP/DRHP sections.
+    1. Check embedded PDF bookmarks (doc.get_toc()).
+    2. Scan early Table of Contents pages (pages 2-20) for chapter titles + page numbers.
+    3. Fall back to scanning body page headers.
     """
     total_pages = len(doc)
     detected: dict[str, int] = {}
 
-    # 1. Try parsing Table of Contents on early pages (skipping cover page 1)
+    # 1. Embedded PDF bookmarks / outline
+    try:
+        for _level, title, page_num in doc.get_toc():
+            if not (2 <= page_num <= total_pages):
+                continue
+            for sec_name, pattern in SECTION_PATTERNS.items():
+                if sec_name not in detected and pattern.search(title):
+                    detected[sec_name] = page_num
+    except Exception:
+        pass
+
+    # 2. Early Table of Contents pages (pages 2-20)
     toc_scan_limit = min(total_pages, 20)
     for page_idx in range(1, toc_scan_limit):
+        if len(detected) == len(SECTION_PATTERNS):
+            break
         text = doc[page_idx].get_text("text")
-        if "table of contents" not in text.lower() and "section" not in text.lower():
-            continue
         for line in text.splitlines():
             clean_line = " ".join(line.split())
             page_match = re.search(r"(\d{1,4})\s*$", clean_line)
@@ -73,7 +84,7 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
                 if sec_name not in detected and pattern.search(clean_line):
                     detected[sec_name] = target_pg
 
-    # 2. Fallback: scan body pages for section headings if TOC missed any
+    # 3. Body page header fallback
     for sec_name, pattern in SECTION_PATTERNS.items():
         if sec_name in detected:
             continue
@@ -94,7 +105,6 @@ def build_sliced_context(doc: fitz.Document, max_chars: int = 115_000) -> str:
     print(f"Detected section start pages: {detected}")
 
     pages_to_include: set[int] = set()
-    # Always include cover + summary pages (1..4)
     for p in range(1, min(total_pages + 1, 5)):
         pages_to_include.add(p)
 
@@ -106,7 +116,6 @@ def build_sliced_context(doc: fitz.Document, max_chars: int = 115_000) -> str:
         for p in range(start_pg, min(total_pages + 1, start_pg + window)):
             pages_to_include.add(p)
 
-    # If very few pages were matched (short document), include all pages up to 25
     if len(pages_to_include) <= 4 and total_pages > 4:
         for p in range(1, min(total_pages + 1, 25)):
             pages_to_include.add(p)
@@ -234,7 +243,6 @@ Filing Excerpts:
             raw_content = data["choices"][0]["message"]["content"]
             parsed = json.loads(_strip_json_fences(raw_content))
 
-            # Enforce authoritative metadata fields
             parsed["slug"] = slug
             parsed["filing_type"] = filing_type
             parsed["board"] = board

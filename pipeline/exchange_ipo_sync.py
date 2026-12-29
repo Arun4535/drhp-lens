@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from curl_cffi import requests
 
-NSE_BASE = "[https://www.nseindia.com](https://www.nseindia.com)"
+NSE_BASE = "https://www.nseindia.com"
 
 NSE_HEADERS = {
     "User-Agent": (
@@ -16,7 +16,7 @@ NSE_HEADERS = {
     ),
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "[https://www.nseindia.com/market-data/all-upcoming-issues-ipo](https://www.nseindia.com/market-data/all-upcoming-issues-ipo)",
+    "Referer": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo",
 }
 
 EXCLUDE_KEYWORDS = (
@@ -71,21 +71,26 @@ def detect_board(row: dict) -> str:
         str(row.get(k) or "")
         for k in ("series", "category", "issueType", "segment", "board", "subType")
     ).lower()
-    if "sme" in raw or "emerge" in raw:
+    if "sme" in raw or "emerge" in raw or raw.strip() in ("sm", "st"):
         return "SME"
     return "Mainboard"
 
 
 def create_nse_session() -> requests.Session:
-    session = requests.Session(impersonate="chrome124")
+    for browser in ("chrome131", "chrome124", "chrome120"):
+        try:
+            session = requests.Session(impersonate=browser)
+            session.headers.update(NSE_HEADERS)
+            r1 = session.get(NSE_BASE, timeout=15)
+            time.sleep(0.6)
+            r2 = session.get(f"{NSE_BASE}/market-data/all-upcoming-issues-ipo", timeout=15)
+            time.sleep(0.6)
+            if r1.status_code == 200 or r2.status_code == 200:
+                return session
+        except Exception:
+            continue
+    session = requests.Session()
     session.headers.update(NSE_HEADERS)
-    try:
-        session.get(NSE_BASE, timeout=15)
-        time.sleep(0.5)
-        session.get(f"{NSE_BASE}/market-data/all-upcoming-issues-ipo", timeout=15)
-        time.sleep(0.5)
-    except Exception as e:
-        print(f"[NSE Warmup Warning] {e}")
     return session
 
 
@@ -109,41 +114,90 @@ def fetch_nse_json(session: requests.Session, endpoint: str) -> list[dict]:
         return []
 
 
-def fetch_ipo_subscription(session: requests.Session, symbol: str) -> dict | None:
-    """Fetch live QIB, NII, Retail, and Total subscription multiples from NSE."""
-    url = f"{NSE_BASE}/api/ipo-active-category?symbol={quote(symbol)}"
+def fetch_ipo_detail_and_subscription(
+    session: requests.Session, symbol: str, board: str
+) -> tuple[int | None, dict | None]:
+    """Fetch lot size and live QIB/NII/Retail subscription via /api/ipo-detail and fallback endpoint."""
+    series = "SME" if board == "SME" else "EQ"
+    lot_size = None
+    sub = {"qib": None, "nii": None, "retail": None, "total": None}
+
+    # 1. Primary: /api/ipo-detail
+    detail_url = f"{NSE_BASE}/api/ipo-detail?symbol={quote(symbol)}&series={series}"
     try:
-        resp = session.get(url, timeout=15)
-        if resp.status_code != 200:
-            return None
-        payload = resp.json()
-        rows = (
-            payload.get("dataList")
-            or payload.get("data")
-            or (payload if isinstance(payload, list) else [])
-        )
-        if not rows:
-            return None
+        resp = session.get(detail_url, timeout=15)
+        if resp.status_code == 200:
+            payload = resp.json()
+            info = payload.get("issueInfo") or payload.get("data") or payload
+            if isinstance(info, dict):
+                raw_lot = (
+                    info.get("lotSize")
+                    or info.get("minOrderQuantity")
+                    or info.get("marketLot")
+                    or info.get("bidLot")
+                )
+                if raw_lot not in (None, "", "-"):
+                    lot_size = int(float(str(raw_lot).replace(",", "")))
 
-        sub = {"qib": None, "nii": None, "retail": None, "total": None}
-        for r in rows:
-            cat = str(r.get("category") or r.get("srNo") or "").lower()
-            mult = to_float(r.get("noOfTime") or r.get("noOfTimes") or r.get("subscription"))
-            if mult is None:
-                continue
-            if "qib" in cat or "qualified" in cat:
-                sub["qib"] = round(mult, 2)
-            elif "non institutional" in cat or "nii" in cat:
-                if sub["nii"] is None or ("above" not in cat and "below" not in cat):
-                    sub["nii"] = round(mult, 2)
-            elif "retail" in cat or "rii" in cat:
-                sub["retail"] = round(mult, 2)
-            elif "total" in cat:
-                sub["total"] = round(mult, 2)
-
-        return sub if any(v is not None for v in sub.values()) else None
+            bid_rows = (
+                payload.get("bidDetails")
+                or payload.get("activeCat")
+                or payload.get("categoryDetails")
+                or []
+            )
+            if isinstance(bid_rows, list):
+                for r in bid_rows:
+                    cat = str(r.get("category") or r.get("srNo") or "").lower()
+                    mult = to_float(
+                        r.get("noOfTime") or r.get("noOfTimes") or r.get("subscription")
+                    )
+                    if mult is None:
+                        continue
+                    if "qib" in cat or "qualified" in cat:
+                        sub["qib"] = round(mult, 2)
+                    elif "non institutional" in cat or "nii" in cat:
+                        if sub["nii"] is None or ("above" not in cat and "below" not in cat):
+                            sub["nii"] = round(mult, 2)
+                    elif "retail" in cat or "rii" in cat:
+                        sub["retail"] = round(mult, 2)
+                    elif "total" in cat:
+                        sub["total"] = round(mult, 2)
     except Exception:
-        return None
+        pass
+
+    # 2. Fallback: /api/ipo-active-category
+    if not any(v is not None for v in sub.values()):
+        cat_url = f"{NSE_BASE}/api/ipo-active-category?symbol={quote(symbol)}"
+        try:
+            resp = session.get(cat_url, timeout=15)
+            if resp.status_code == 200:
+                payload = resp.json()
+                rows = (
+                    payload.get("dataList")
+                    or payload.get("data")
+                    or (payload if isinstance(payload, list) else [])
+                )
+                for r in rows:
+                    cat = str(r.get("category") or r.get("srNo") or "").lower()
+                    mult = to_float(
+                        r.get("noOfTime") or r.get("noOfTimes") or r.get("subscription")
+                    )
+                    if mult is None:
+                        continue
+                    if "qib" in cat or "qualified" in cat:
+                        sub["qib"] = round(mult, 2)
+                    elif "non institutional" in cat or "nii" in cat:
+                        if sub["nii"] is None or ("above" not in cat and "below" not in cat):
+                            sub["nii"] = round(mult, 2)
+                    elif "retail" in cat or "rii" in cat:
+                        sub["retail"] = round(mult, 2)
+                    elif "total" in cat:
+                        sub["total"] = round(mult, 2)
+        except Exception:
+            pass
+
+    parsed_sub = sub if any(v is not None for v in sub.values()) else None
+    return lot_size, parsed_sub
 
 
 def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
@@ -151,7 +205,7 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
     clean_sym = symbol.strip().upper()
     for suffix in (".NS", ".BO"):
         ticker = f"{clean_sym}{suffix}"
-        url = f"[https://query1.finance.yahoo.com/v8/finance/chart/](https://query1.finance.yahoo.com/v8/finance/chart/){quote(ticker)}?interval=1d&range=5d"
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(ticker)}?interval=1d&range=5d"
         try:
             resp = session.get(url, timeout=12)
             if resp.status_code != 200:
@@ -190,17 +244,19 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
     close_date = row.get("issueEndDate") or row.get("closeDate") or row.get("endDate")
     listing_date = row.get("listingDate") or row.get("dateOfListing")
 
-    if not open_date and not close_date and not listing_date:
+    # Skip incomplete historical rows with no dates at all; allow Upcoming TBA rows
+    if default_status != "Upcoming" and not open_date and not close_date and not listing_date:
         return None
 
     status = default_status
     board = detect_board(row)
 
-    price_band = str(row.get("issuePrice") or row.get("priceBand") or "").strip() or None
+    price_band = str(
+        row.get("issuePrice") or row.get("priceBand") or row.get("priceRange") or ""
+    ).strip() or None
     issue_price = to_float(
         row.get("finalIssuePrice") or row.get("cutOffPrice") or row.get("issuePrice")
     )
-    # If price_band is a range like "120-126", issue_price may be None until cut-off is set
     if price_band and "-" in price_band and row.get("finalIssuePrice") is None:
         issue_price = None
 
@@ -211,6 +267,30 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
         or row.get("marketLot")
     )
     lot_size = int(float(str(raw_lot).replace(",", ""))) if raw_lot not in (None, "", "-") else None
+
+    subscription = None
+    if symbol and status in ("Open", "Upcoming"):
+        detail_lot, detail_sub = fetch_ipo_detail_and_subscription(session, symbol, board)
+        if lot_size is None and detail_lot is not None:
+            lot_size = detail_lot
+        if status == "Open":
+            subscription = detail_sub
+            overall_fallback = to_float(row.get("noOfTime") or row.get("noOfTimes"))
+            if subscription is None and overall_fallback is not None:
+                subscription = {
+                    "qib": None,
+                    "nii": None,
+                    "retail": None,
+                    "total": round(overall_fallback, 2),
+                }
+            elif (
+                subscription is not None
+                and subscription["total"] is None
+                and overall_fallback is not None
+            ):
+                subscription["total"] = round(overall_fallback, 2)
+        time.sleep(0.2)
+
     upper_price = parse_upper_price(issue_price, price_band)
     min_investment = round(lot_size * upper_price, 2) if (lot_size and upper_price) else None
 
@@ -229,25 +309,6 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
     listing_gain_pct = None
     if listing_price is not None and base_issue_price and base_issue_price > 0:
         listing_gain_pct = round(((listing_price - base_issue_price) / base_issue_price) * 100, 2)
-
-    subscription = None
-    if status == "Open" and symbol:
-        subscription = fetch_ipo_subscription(session, symbol)
-        overall_fallback = to_float(row.get("noOfTime") or row.get("noOfTimes"))
-        if subscription is None and overall_fallback is not None:
-            subscription = {
-                "qib": None,
-                "nii": None,
-                "retail": None,
-                "total": round(overall_fallback, 2),
-            }
-        elif (
-            subscription is not None
-            and subscription["total"] is None
-            and overall_fallback is not None
-        ):
-            subscription["total"] = round(overall_fallback, 2)
-        time.sleep(0.25)
 
     return {
         "company_name": company_name,
@@ -278,6 +339,10 @@ def sync_market_feed(out_path: Path = Path("data/market_feed.json")) -> dict:
         upcoming_rows = fetch_nse_json(session, "/api/ipo-upcoming")
     past_rows = fetch_nse_json(session, "/api/public-past-issues")
 
+    print(
+        f"Raw NSE rows -> Open: {len(open_rows)}, Upcoming: {len(upcoming_rows)}, Past: {len(past_rows)}"
+    )
+
     status_priority = {"Open": 0, "Upcoming": 1, "Listed": 2}
     merged: dict[str, dict] = {}
 
@@ -301,6 +366,18 @@ def sync_market_feed(out_path: Path = Path("data/market_feed.json")) -> dict:
         merged.values(),
         key=lambda x: status_priority.get(x["status"], 9),
     )
+
+    # Safety guard: never overwrite an existing non-empty feed with 0 rows on transient NSE blocks
+    if not ordered_ipos and out_path.exists():
+        try:
+            prev = json.loads(out_path.read_text(encoding="utf-8"))
+            if prev.get("ipos"):
+                print(
+                    f"[Warning] NSE returned 0 usable IPO rows; preserving {len(prev['ipos'])} existing rows in {out_path}."
+                )
+                return prev
+        except Exception:
+            pass
 
     feed = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
