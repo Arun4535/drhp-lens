@@ -1,6 +1,7 @@
 import argparse
 import inspect
 import json
+import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -10,7 +11,30 @@ from urllib.parse import parse_qs, unquote, urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-# SEBI Public Issues listing pages: smid=11 is RHP, smid=10 is DRHP
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
+
+
+def _load_dotenv() -> None:
+    """Load key=value pairs from .env into os.environ if not already set."""
+    env_path = Path(".env")
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+
+_load_dotenv()
+
 SEBI_LISTING_META = {
     "RHP": {
         "smid": "11",
@@ -48,21 +72,39 @@ FILING_SUFFIX_PATTERN = re.compile(
 
 
 def make_slug(raw_title: str) -> str:
-    """Produce the exact same slug format as exchange_ipo_sync.py so App.jsx auto-links them."""
     without_doc = FILING_SUFFIX_PATTERN.sub("", raw_title).strip()
     cleaned = re.sub(r"\b(limited|ltd|india|private|pvt)\b", "", without_doc, flags=re.IGNORECASE)
     return re.sub(r"[^a-z0-9]+", "-", cleaned.lower()).strip("-")[:60]
 
 
 def clean_search_term(company_name: str) -> str:
-    """Extract core brand words for SEBI's sText search box."""
-    short = re.sub(r"\b(limited|ltd|india|private|pvt)\b", "", company_name, flags=re.IGNORECASE)
-    words = [w for w in re.sub(r"[^a-zA-Z0-9\s]", " ", short).split() if len(w) > 1]
-    return " ".join(words[:3]) if words else company_name
+    short = re.sub(
+        r"\b(limited|ltd|india|private|pvt|technologies|industries|industry|systems|solutions)\b",
+        "",
+        company_name,
+        flags=re.IGNORECASE,
+    )
+    words = [w for w in re.sub(r"[^a-zA-Z0-9\s]", " ", short).split() if len(w) > 2]
+    return words[0] if words else company_name.split()[0]
+
+
+def _extract_upper_price(ipo: dict) -> float | None:
+    if ipo.get("issue_price") is not None:
+        return float(ipo["issue_price"])
+    band = str(ipo.get("price_band") or "")
+    nums = [float(n.replace(",", "")) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", band)]
+    return max(nums) if nums else None
+
+
+def get_pdf_page_count(pdf_path: Path) -> int:
+    try:
+        with fitz.open(pdf_path) as doc:
+            return len(doc)
+    except Exception:
+        return 0
 
 
 def load_existing_reports(data_dir: Path = Path("data")) -> dict[str, str]:
-    """Return {slug: filing_type} for reports with real extracted financials."""
     existing = {}
     for path in data_dir.glob("*.json"):
         if path.name == "market_feed.json":
@@ -82,7 +124,6 @@ def load_existing_reports(data_dir: Path = Path("data")) -> dict[str, str]:
 
 
 def load_active_market_targets(feed_path: Path = Path("data/market_feed.json")) -> dict[str, dict]:
-    """Load Open & Upcoming IPOs from market_feed.json keyed by slug."""
     if not feed_path.exists():
         return {}
     try:
@@ -95,6 +136,7 @@ def load_active_market_targets(feed_path: Path = Path("data/market_feed.json")) 
                     "company_name": ipo["company_name"],
                     "status": status,
                     "board": ipo.get("board", "Mainboard"),
+                    "upper_price": _extract_upper_price(ipo),
                     "prefix": "-".join(ipo["slug"].split("-")[:2]),
                 }
         return targets
@@ -103,8 +145,33 @@ def load_active_market_targets(feed_path: Path = Path("data/market_feed.json")) 
         return {}
 
 
+def load_local_cached_candidates(
+    active_targets: dict[str, dict],
+    raw_dir: Path = Path("raw_pdfs"),
+) -> list[dict]:
+    """Detect full (>20 page) PDFs already cached in raw_pdfs/ for active IPOs."""
+    cached = []
+    if not raw_dir.exists():
+        return cached
+    for slug, target in active_targets.items():
+        pdf_path = raw_dir / f"{slug}.pdf"
+        if pdf_path.exists() and get_pdf_page_count(pdf_path) > 20:
+            cached.append({
+                "title": target["company_name"],
+                "slug": slug,
+                "filing_type": "RHP",
+                "is_abridged": False,
+                "filed_date": "",
+                "filed_dt": datetime.now(timezone.utc),
+                "detail_url": f"local://{pdf_path.as_posix()}",
+                "board": target["board"],
+                "active_status": target["status"],
+                "upper_price": target.get("upper_price"),
+            })
+    return cached
+
+
 def match_active_target(sebi_slug: str, active_targets: dict[str, dict]) -> dict | None:
-    """Match a SEBI filing slug against Open/Upcoming market_feed targets."""
     if sebi_slug in active_targets:
         return active_targets[sebi_slug]
     prefix = "-".join(sebi_slug.split("-")[:2])
@@ -125,7 +192,6 @@ def parse_sebi_date(date_str: str) -> datetime | None:
 
 
 def parse_sebi_table(html: str, base_url: str, filing_type: str) -> list[dict]:
-    """Extract filing rows from a single SEBI listing HTML response."""
     soup = BeautifulSoup(html, "html.parser")
     rows_out = []
     for tr in soup.select("table tbody tr"):
@@ -161,22 +227,29 @@ def parse_sebi_table(html: str, base_url: str, filing_type: str) -> list[dict]:
 def fetch_sebi_candidates(
     active_targets: dict[str, dict],
     lookback_days: int = 14,
-    max_pages: int = 3,
+    max_pages: int = 5,
+    skip_sluggish: set[str] | None = None,
 ) -> list[dict]:
-    """
-    1. Crawl up to `max_pages` (default 3) of SEBI RHP and DRHP listings.
-    2. For Mainboard Open/Upcoming IPOs not yet matched, run a polite server-side `sText` search.
-    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
     seen_urls: set[str] = set()
     candidates: list[dict] = []
     waf_blocked = False
+    skip_sluggish = skip_sluggish or set()
 
-    with httpx.Client(headers=SEBI_HEADERS, timeout=25, follow_redirects=True) as client:
+    with httpx.Client(
+        headers=SEBI_HEADERS,
+        timeout=25,
+        follow_redirects=True,
+        trust_env=False,
+    ) as client:
         for filing_type, meta in SEBI_LISTING_META.items():
             if waf_blocked:
                 break
-            base_url = meta["url"]
+            base_url = str(meta.get("url") or "").strip()
+            if not base_url.startswith(("http://", "https://")):
+                print(f"[SEBI Warning] Invalid listing URL for {filing_type}: {base_url!r}")
+                continue
+
             for page in range(1, max_pages + 1):
                 try:
                     if page == 1:
@@ -218,13 +291,15 @@ def fetch_sebi_candidates(
                     break
                 time.sleep(1.2)
 
-        matched_slugs = {
-            c["slug"] for c in candidates if match_active_target(c["slug"], active_targets)
+        full_matched_slugs = set(skip_sluggish) | {
+            c["slug"]
+            for c in candidates
+            if not c.get("is_abridged") and match_active_target(c["slug"], active_targets)
         }
         missing_mainboard = [
             t
             for slug, t in active_targets.items()
-            if slug not in matched_slugs and t.get("board") == "Mainboard"
+            if slug not in full_matched_slugs and t.get("board") == "Mainboard"
         ]
 
         for target in missing_mainboard:
@@ -234,7 +309,9 @@ def fetch_sebi_candidates(
             for filing_type, meta in SEBI_LISTING_META.items():
                 if waf_blocked:
                     break
-                base_url = meta["url"]
+                base_url = str(meta.get("url") or "").strip()
+                if not base_url.startswith(("http://", "https://")):
+                    continue
                 try:
                     resp = client.post(
                         base_url,
@@ -269,11 +346,8 @@ def prioritize_filings(
     existing_reports: dict[str, str],
     general_days: int = 14,
 ) -> list[dict]:
-    """
-    Order candidates so Open & Upcoming IPOs run first, preferring full RHP/DRHP over Abridged Prospectus.
-    """
     general_cutoff = datetime.now(timezone.utc) - timedelta(days=general_days)
-    best_per_slug: dict[str, dict] = {}
+    per_slug_items: dict[str, list[dict]] = {}
 
     for item in candidates:
         slug = item["slug"]
@@ -292,30 +366,58 @@ def prioritize_filings(
             tier = 0 if matched["status"] == "Open" else 1
             item["board"] = matched["board"]
             item["active_status"] = matched["status"]
+            item["upper_price"] = matched.get("upper_price")
         else:
             if filed_dt and filed_dt < general_cutoff:
                 continue
             tier = 2 if filing_type == "RHP" else 3
             item["board"] = "Mainboard"
             item["active_status"] = None
+            item["upper_price"] = None
 
+        is_local = str(item.get("detail_url", "")).startswith("local://")
+        doc_rank = 0 if is_local else (1 if item.get("is_abridged") else 0)
         type_rank = 0 if filing_type == "RHP" else 1
-        doc_rank = 1 if item.get("is_abridged") else 0
-        item["_sort_key"] = (tier, type_rank, doc_rank)
+        item["_sort_key"] = (tier, doc_rank, type_rank)
 
-        prev = best_per_slug.get(slug)
-        if prev is None or item["_sort_key"] < prev["_sort_key"]:
-            best_per_slug[slug] = item
+        per_slug_items.setdefault(slug, []).append(item)
 
-    return sorted(best_per_slug.values(), key=lambda x: x["_sort_key"])
+    flattened: list[dict] = []
+    for slug_list in per_slug_items.values():
+        slug_list.sort(key=lambda x: x["_sort_key"])
+        flattened.extend(slug_list[:2])
+
+    return sorted(flattened, key=lambda x: x["_sort_key"])
 
 
-def resolve_and_download_pdf(detail_url: str, slug: str, out_dir: Path = Path("raw_pdfs")) -> Path | None:
-    """Open the SEBI filing detail page, prefer full RHP (/attachdocs/) over Abridged (/commondocs/), and download it."""
+def resolve_and_download_pdf(
+    detail_url: str,
+    slug: str,
+    out_dir: Path = Path("raw_pdfs"),
+    max_retries: int = 4,
+    redownload: bool = False,
+) -> Path | None:
     out_dir.mkdir(exist_ok=True)
     pdf_path = out_dir / f"{slug}.pdf"
+    part_path = out_dir / f"{slug}.pdf.part"
 
-    with httpx.Client(headers=SEBI_HEADERS, timeout=60, follow_redirects=True) as client:
+    if detail_url.startswith("local://") or (
+        not redownload and pdf_path.exists() and get_pdf_page_count(pdf_path) > 20
+    ):
+        print(f"    Using cached full PDF: {pdf_path}")
+        return pdf_path
+
+    if not detail_url.startswith(("http://", "https://")):
+        print(f"    [Warning] Skipping invalid detail URL: {detail_url!r}")
+        return None
+
+    timeout = httpx.Timeout(connect=25.0, read=120.0, write=30.0, pool=25.0)
+    with httpx.Client(
+        headers=SEBI_HEADERS,
+        timeout=timeout,
+        follow_redirects=True,
+        trust_env=False,
+    ) as client:
         resp = client.get(detail_url)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
@@ -334,69 +436,79 @@ def resolve_and_download_pdf(detail_url: str, slug: str, out_dir: Path = Path("r
                 continue
             seen_pdfs.add(candidate_url)
 
-            decoded = unquote(f"{tag.get_text(' ', strip=True)} {candidate_url}").lower()
+            decoded_url = unquote(candidate_url).lower()
             is_abridged = (
-                "abridged" in decoded
-                or bool(re.search(r"[\s_-]ap[\s_.-]", decoded))
-                or "/commondocs/" in decoded
+                "/commondocs/" in decoded_url
+                or "abridged" in decoded_url
+                or bool(re.search(r"[\s_-]ap[\s_.-]", decoded_url))
             )
-            pdf_candidates.append((is_abridged, candidate_url))
+            is_attachdocs = "/attachdocs/" in decoded_url
+            pdf_candidates.append((is_abridged, not is_attachdocs, candidate_url))
 
         if not pdf_candidates:
             print(f"    [Warning] No PDF link found on {detail_url}")
             return None
 
-        pdf_candidates.sort(key=lambda x: x[0])
-        print(f"    Found {len(pdf_candidates)} PDF link(s); selected full_doc={not pdf_candidates[0][0]}")
-        pdf_url = pdf_candidates[0][1]
+        pdf_candidates.sort(key=lambda x: (x[0], x[1]))
+        for idx, (is_abr, _, u) in enumerate(pdf_candidates, start=1):
+            print(f"    PDF candidate {idx}: abridged={is_abr} -> {u}")
+        pdf_url = pdf_candidates[0][2]
 
-        print(f"    Downloading PDF: {pdf_url}")
-        with client.stream("GET", pdf_url) as pdf_resp:
-            pdf_resp.raise_for_status()
-            with pdf_path.open("wb") as f:
-                for chunk in pdf_resp.iter_bytes(chunk_size=65536):
-                    f.write(chunk)
+        if part_path.exists():
+            part_path.unlink()
 
-    return pdf_path
+        for attempt in range(1, max_retries + 1):
+            existing_bytes = part_path.stat().st_size if part_path.exists() else 0
+            req_headers = {"Referer": detail_url}
+            if existing_bytes > 0:
+                req_headers["Range"] = f"bytes={existing_bytes}-"
+                print(f"    Resuming PDF download from {existing_bytes:,} bytes (attempt {attempt}/{max_retries})...")
+            else:
+                print(f"    Downloading PDF: {pdf_url}")
+
+            try:
+                with client.stream("GET", pdf_url, headers=req_headers) as pdf_resp:
+                    if existing_bytes > 0 and pdf_resp.status_code == 200:
+                        existing_bytes = 0
+                    pdf_resp.raise_for_status()
+
+                    mode = "ab" if (existing_bytes > 0 and pdf_resp.status_code == 206) else "wb"
+                    with part_path.open(mode) as f:
+                        for chunk in pdf_resp.iter_bytes(chunk_size=65536):
+                            f.write(chunk)
+
+                part_path.replace(pdf_path)
+                return pdf_path
+
+            except (httpx.RemoteProtocolError, httpx.ReadTimeout, httpx.ConnectError, httpx.TransportError) as err:
+                print(f"    [Download Interrupted] Attempt {attempt}/{max_retries} failed: {err}")
+                if attempt == max_retries:
+                    raise
+                time.sleep(2.0 * attempt)
+
+    return None
 
 
 def run_extractor(pdf_path: Path, item: dict) -> dict | None:
-    """Auto-detect and invoke the PDF extraction function in pipeline.extractor."""
     from pipeline import extractor
 
-    local_funcs = [
-        (name, fn)
-        for name, fn in inspect.getmembers(extractor, inspect.isfunction)
-        if fn.__module__ == extractor.__name__ and not name.startswith("_")
-    ]
-
     target_fn = None
-    for name, fn in local_funcs:
-        params = list(inspect.signature(fn).parameters.values())
-        if not params:
-            continue
-        first_name = params[0].name.lower()
-        if any(k in first_name for k in ("pdf", "path", "file", "doc")):
-            target_fn = fn
+    for preferred_name in ("extract_drhp_report", "extract_drhp", "extract_filing", "process_pdf"):
+        candidate = getattr(extractor, preferred_name, None)
+        if callable(candidate):
+            target_fn = candidate
             break
 
     if target_fn is None:
-        available = [name for name, _ in local_funcs]
-        raise RuntimeError(
-            f"No PDF extraction function found in pipeline/extractor.py. Available functions: {available}"
-        )
+        raise RuntimeError("Could not find extract_drhp_report in pipeline/extractor.py")
 
     sig = inspect.signature(target_fn)
     has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
     kwargs = {}
-    if "slug" in sig.parameters or has_var_kw:
-        kwargs["slug"] = item["slug"]
-    if "filing_type" in sig.parameters or has_var_kw:
-        kwargs["filing_type"] = item["filing_type"]
-    if "board" in sig.parameters or has_var_kw:
-        kwargs["board"] = item["board"]
-    if "company_name" in sig.parameters or has_var_kw:
-        kwargs["company_name"] = item["title"]
+    for key in ("slug", "filing_type", "board", "company_name", "upper_price"):
+        val = item["title"] if key == "company_name" else item.get(key)
+        if (key in sig.parameters or has_var_kw) and val is not None:
+            kwargs[key] = val
 
     result = target_fn(pdf_path, **kwargs)
     if hasattr(result, "model_dump"):
@@ -409,12 +521,22 @@ def run_extractor(pdf_path: Path, item: dict) -> dict | None:
 def main():
     parser = argparse.ArgumentParser(description="Crawl and extract SEBI RHP/DRHP filings")
     parser.add_argument("--days", type=int, default=14, help="Lookback days for non-active filings")
-    parser.add_argument("--max-pages", type=int, default=3, help="Max SEBI index pages to scan (out of 199)")
+    parser.add_argument("--max-pages", type=int, default=5, help="Max SEBI index pages to scan (out of 199)")
     parser.add_argument("--limit", type=int, default=5, help="Max filings to extract per run")
     parser.add_argument(
         "--active-only",
         action="store_true",
         help="Only extract filings matching Open or Upcoming IPOs in market_feed.json",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Re-extract filings even if a report already exists in data/",
+    )
+    parser.add_argument(
+        "--redownload",
+        action="store_true",
+        help="Force re-downloading PDFs even if cached in raw_pdfs/",
     )
     parser.add_argument(
         "--dry-run",
@@ -424,14 +546,25 @@ def main():
     args = parser.parse_args()
 
     active_targets = load_active_market_targets()
-    existing_reports = load_existing_reports()
+    existing_reports = {} if args.force else load_existing_reports()
     print(f"Loaded {len(active_targets)} Open/Upcoming targets from market_feed.json")
 
-    raw_candidates = fetch_sebi_candidates(
-        active_targets=active_targets,
-        lookback_days=args.days,
-        max_pages=args.max_pages,
-    )
+    local_cached = [] if args.redownload else load_local_cached_candidates(active_targets)
+    cached_slugs = {c["slug"] for c in local_cached}
+    if local_cached:
+        print(f"Found {len(local_cached)} cached full RHP PDF(s) in raw_pdfs/: {sorted(cached_slugs)}")
+
+    raw_candidates = list(local_cached)
+    if not (args.active_only and len(cached_slugs) >= len(active_targets)):
+        raw_candidates.extend(
+            fetch_sebi_candidates(
+                active_targets=active_targets,
+                lookback_days=args.days,
+                max_pages=args.max_pages,
+                skip_sluggish=cached_slugs,
+            )
+        )
+
     queue = prioritize_filings(
         raw_candidates,
         active_targets,
@@ -442,30 +575,58 @@ def main():
     if args.active_only:
         queue = [q for q in queue if q.get("active_status") in ("Open", "Upcoming")]
 
-    print(f"Prioritized queue: {len(queue)} filings (processing up to {args.limit})")
-    for item in queue[: args.limit]:
+    slug_candidate_counts: dict[str, int] = {}
+    for q in queue:
+        slug_candidate_counts[q["slug"]] = slug_candidate_counts.get(q["slug"], 0) + 1
+
+    print(f"Prioritized queue: {len(queue)} candidate(s) (processing up to {args.limit} unique IPOs)")
+    completed_slugs: set[str] = set()
+    attempted_per_slug: dict[str, int] = {}
+
+    for item in queue:
+        if len(completed_slugs) >= args.limit:
+            break
+        slug = item["slug"]
+        if slug in completed_slugs:
+            continue
+
+        attempted_per_slug[slug] = attempted_per_slug.get(slug, 0) + 1
         tag = (
             f"[{item['active_status']} {item['filing_type']}]"
             if item.get("active_status")
             else f"[{item['filing_type']}]"
         )
-        print(f" -> {tag} {item['title']} (slug={item['slug']})")
+        print(f" -> {tag} {item['title']} (slug={slug})")
 
         if args.dry_run:
+            completed_slugs.add(slug)
             continue
 
-        pdf_path = resolve_and_download_pdf(item["detail_url"], item["slug"])
+        pdf_path = resolve_and_download_pdf(
+            item["detail_url"],
+            slug,
+            redownload=args.redownload,
+        )
         if not pdf_path:
+            continue
+
+        page_count = get_pdf_page_count(pdf_path)
+        has_more_candidates = attempted_per_slug[slug] < slug_candidate_counts[slug]
+        if page_count <= 20 and has_more_candidates:
+            print(
+                f"    Skipping {page_count}-page Abridged PDF; trying next full filing candidate for {slug}..."
+            )
             continue
 
         report_dict = run_extractor(pdf_path, item)
         if report_dict:
-            report_dict["slug"] = item["slug"]
+            report_dict["slug"] = slug
             report_dict["filing_type"] = item["filing_type"]
             report_dict["board"] = item["board"]
-            out_file = Path("data") / f"{item['slug']}.json"
+            out_file = Path("data") / f"{slug}.json"
             out_file.write_text(json.dumps(report_dict, indent=2), encoding="utf-8")
             print(f"    Saved {out_file}")
+            completed_slugs.add(slug)
 
 
 if __name__ == "__main__":

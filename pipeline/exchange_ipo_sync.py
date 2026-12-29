@@ -61,8 +61,15 @@ def parse_upper_price(issue_price: float | None, price_band: str | None) -> floa
     return max(nums) if nums else None
 
 
-def is_excluded_instrument(name: str, series: str = "") -> bool:
-    combined = f"{name} {series}".lower()
+def is_valid_date(val) -> bool:
+    return bool(val and str(val).strip() not in ("-", "—", "NA", "N/A", "null", "None"))
+
+
+def is_excluded_instrument(name: str, series: str = "", symbol: str = "") -> bool:
+    # Skip NCDs / bonds whose NSE symbol starts with a coupon digit (e.g. 9AEL29)
+    if symbol and re.match(r"^\d", symbol.strip()):
+        return True
+    combined = f"{name} {series} {symbol}".lower()
     return any(kw in combined for kw in EXCLUDE_KEYWORDS)
 
 
@@ -74,6 +81,29 @@ def detect_board(row: dict) -> str:
     if "sme" in raw or "emerge" in raw or raw.strip() in ("sm", "st"):
         return "SME"
     return "Mainboard"
+
+
+def _find_lot_recursive(obj) -> int | None:
+    if isinstance(obj, dict):
+        for k in ("lotSize", "minOrderQuantity", "marketLot", "bidLot", "minBidQty"):
+            val = obj.get(k)
+            if val not in (None, "", "-", 0, "0"):
+                try:
+                    parsed = int(float(str(val).replace(",", "")))
+                    if parsed > 0:
+                        return parsed
+                except ValueError:
+                    pass
+        for v in obj.values():
+            found = _find_lot_recursive(v)
+            if found:
+                return found
+    elif isinstance(obj, list):
+        for item in obj:
+            found = _find_lot_recursive(item)
+            if found:
+                return found
+    return None
 
 
 def create_nse_session() -> requests.Session:
@@ -122,22 +152,12 @@ def fetch_ipo_detail_and_subscription(
     lot_size = None
     sub = {"qib": None, "nii": None, "retail": None, "total": None}
 
-    # 1. Primary: /api/ipo-detail
     detail_url = f"{NSE_BASE}/api/ipo-detail?symbol={quote(symbol)}&series={series}"
     try:
         resp = session.get(detail_url, timeout=15)
         if resp.status_code == 200:
             payload = resp.json()
-            info = payload.get("issueInfo") or payload.get("data") or payload
-            if isinstance(info, dict):
-                raw_lot = (
-                    info.get("lotSize")
-                    or info.get("minOrderQuantity")
-                    or info.get("marketLot")
-                    or info.get("bidLot")
-                )
-                if raw_lot not in (None, "", "-"):
-                    lot_size = int(float(str(raw_lot).replace(",", "")))
+            lot_size = _find_lot_recursive(payload)
 
             bid_rows = (
                 payload.get("bidDetails")
@@ -165,13 +185,14 @@ def fetch_ipo_detail_and_subscription(
     except Exception:
         pass
 
-    # 2. Fallback: /api/ipo-active-category
     if not any(v is not None for v in sub.values()):
         cat_url = f"{NSE_BASE}/api/ipo-active-category?symbol={quote(symbol)}"
         try:
             resp = session.get(cat_url, timeout=15)
             if resp.status_code == 200:
                 payload = resp.json()
+                if lot_size is None:
+                    lot_size = _find_lot_recursive(payload)
                 rows = (
                     payload.get("dataList")
                     or payload.get("data")
@@ -201,7 +222,10 @@ def fetch_ipo_detail_and_subscription(
 
 
 def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
-    """Try <SYMBOL>.NS first, then fall back to <SYMBOL>.BO for SME/BSE listings."""
+    """
+    1. Try Yahoo Finance (<SYMBOL>.NS, then <SYMBOL>.BO).
+    2. Fall back to NSE /api/quote-equity?symbol=<SYMBOL> (captures NSE Emerge SME stocks & series).
+    """
     clean_sym = symbol.strip().upper()
     for suffix in (".NS", ".BO"):
         ticker = f"{clean_sym}{suffix}"
@@ -222,10 +246,34 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
                     "price": round(price, 2),
                     "company_name": long_name,
                     "ticker": ticker,
+                    "board": None,
                 }
         except Exception:
             continue
-    return {"price": None, "company_name": None, "ticker": None}
+
+    # NSE Equity / Emerge SME Quote Fallback
+    nse_quote_url = f"{NSE_BASE}/api/quote-equity?symbol={quote(clean_sym)}"
+    try:
+        resp = session.get(nse_quote_url, timeout=12)
+        if resp.status_code == 200:
+            q = resp.json()
+            info = q.get("info") or {}
+            meta = q.get("metadata") or {}
+            price_info = q.get("priceInfo") or {}
+            price = to_float(price_info.get("lastPrice") or price_info.get("close"))
+            series = str(meta.get("series") or info.get("series") or "").upper()
+            board = "SME" if series in ("SM", "ST", "SME") else "Mainboard"
+            if price is not None:
+                return {
+                    "price": round(price, 2),
+                    "company_name": info.get("companyName"),
+                    "ticker": f"{clean_sym}.NS",
+                    "board": board,
+                }
+    except Exception:
+        pass
+
+    return {"price": None, "company_name": None, "ticker": None, "board": None}
 
 
 def normalize_nse_row(session: requests.Session, row: dict, default_status: str) -> dict | None:
@@ -237,15 +285,17 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
 
     if not raw_name and not symbol:
         return None
-    if is_excluded_instrument(raw_name, series):
+    if is_excluded_instrument(raw_name, series, symbol):
         return None
 
     open_date = row.get("issueStartDate") or row.get("openDate") or row.get("startDate")
     close_date = row.get("issueEndDate") or row.get("closeDate") or row.get("endDate")
     listing_date = row.get("listingDate") or row.get("dateOfListing")
 
-    # Skip incomplete historical rows with no dates at all; allow Upcoming TBA rows
-    if default_status != "Upcoming" and not open_date and not close_date and not listing_date:
+    # Reject placeholder "-" rows with no valid dates unless status is Upcoming
+    if default_status != "Upcoming" and not any(
+        is_valid_date(d) for d in (open_date, close_date, listing_date)
+    ):
         return None
 
     status = default_status
@@ -254,19 +304,16 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
     price_band = str(
         row.get("issuePrice") or row.get("priceBand") or row.get("priceRange") or ""
     ).strip() or None
+    if price_band in ("-", "—", "NA", "N/A"):
+        price_band = None
+
     issue_price = to_float(
         row.get("finalIssuePrice") or row.get("cutOffPrice") or row.get("issuePrice")
     )
     if price_band and "-" in price_band and row.get("finalIssuePrice") is None:
         issue_price = None
 
-    raw_lot = (
-        row.get("lotSize")
-        or row.get("minOrderQuantity")
-        or row.get("bidLot")
-        or row.get("marketLot")
-    )
-    lot_size = int(float(str(raw_lot).replace(",", ""))) if raw_lot not in (None, "", "-") else None
+    lot_size = _find_lot_recursive(row)
 
     subscription = None
     if symbol and status in ("Open", "Upcoming"):
@@ -294,9 +341,11 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
     upper_price = parse_upper_price(issue_price, price_band)
     min_investment = round(lot_size * upper_price, 2) if (lot_size and upper_price) else None
 
-    quote_info = {"price": None, "company_name": None, "ticker": None}
+    quote_info = {"price": None, "company_name": None, "ticker": None, "board": None}
     if symbol and status == "Listed":
         quote_info = fetch_quote_details(session, symbol)
+        if quote_info.get("board"):
+            board = quote_info["board"]
         time.sleep(0.15)
 
     company_name = raw_name or quote_info["company_name"] or symbol
@@ -317,9 +366,9 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
         "ticker": quote_info["ticker"],
         "board": board,
         "status": status,
-        "open_date": open_date,
-        "close_date": close_date,
-        "listing_date": listing_date,
+        "open_date": open_date if is_valid_date(open_date) else None,
+        "close_date": close_date if is_valid_date(close_date) else None,
+        "listing_date": listing_date if is_valid_date(listing_date) else None,
         "price_band": price_band,
         "issue_price": issue_price,
         "lot_size": lot_size,
@@ -367,7 +416,6 @@ def sync_market_feed(out_path: Path = Path("data/market_feed.json")) -> dict:
         key=lambda x: status_priority.get(x["status"], 9),
     )
 
-    # Safety guard: never overwrite an existing non-empty feed with 0 rows on transient NSE blocks
     if not ordered_ipos and out_path.exists():
         try:
             prev = json.loads(out_path.read_text(encoding="utf-8"))

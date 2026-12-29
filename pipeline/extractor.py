@@ -4,31 +4,59 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
+
 import httpx
 from pydantic import ValidationError
 
 from pipeline.schema import DRHPReport
 
+
+def _load_dotenv() -> None:
+    env_path = Path(".env")
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = val
+
+
+_load_dotenv()
+
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 
 DEFAULT_FREE_MODELS = [
-    "nvidia/nemotron-3.5-super-vl:free",
+    "particle-ai/particle-1:free",
     "nvidia/nemotron-3.5-lightning:free",
-    "google/gemma-3-27b-it:free",
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "qwen/qwen-2.5-72b-instruct:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "z-ai/glm-5.3:free",
+    "openrouter/free",
 ]
 
 SECTION_PATTERNS = {
     "THE_OFFER": re.compile(r"\b(?:the\s+offer|the\s+issue|terms\s+of\s+the\s+offer)\b", re.IGNORECASE),
+    "SUMMARY_FINANCIALS": re.compile(
+        r"\bsummary\s+of\s+(?:restated\s+)?financial", re.IGNORECASE
+    ),
     "OBJECTS_OF_OFFER": re.compile(r"\bobjects\s+of\s+the\s+(?:offer|issue)\b", re.IGNORECASE),
     "BASIS_FOR_ISSUE_PRICE": re.compile(
         r"\bbasis\s+for\s+(?:the\s+)?(?:offer|issue)\s+price\b", re.IGNORECASE
     ),
     "RISK_FACTORS": re.compile(r"\b(?:internal\s+)?risk\s+factors\b", re.IGNORECASE),
-    "FINANCIAL_SUMMARY": re.compile(
-        r"\b(?:summary\s+of\s+restated|restated\s+(?:consolidated\s+)?financial|financial\s+information)\b",
+    "RESTATED_FINANCIALS": re.compile(
+        r"\brestated\s+(?:consolidated\s+)?financial\s+(?:information|statements)\b",
         re.IGNORECASE,
     ),
     "LITIGATION": re.compile(
@@ -36,14 +64,57 @@ SECTION_PATTERNS = {
     ),
 }
 
+# Wide enough to reach summary tables that sit 3-7 pages after each chapter's title page
 SECTION_WINDOW_PAGES = {
-    "THE_OFFER": 4,
-    "OBJECTS_OF_OFFER": 5,
-    "BASIS_FOR_ISSUE_PRICE": 6,
-    "RISK_FACTORS": 8,
-    "FINANCIAL_SUMMARY": 6,
-    "LITIGATION": 5,
+    "THE_OFFER": 9,              # Covers The Offer + Summary of Financial Information right after it
+    "SUMMARY_FINANCIALS": 6,
+    "OBJECTS_OF_OFFER": 7,
+    "BASIS_FOR_ISSUE_PRICE": 8,  # Reaches RoNW, NAV, and Listed Peer P/E comparison tables
+    "RISK_FACTORS": 6,
+    "RESTATED_FINANCIALS": 8,    # Skips 4-5 pages of Auditor's Report to reach Balance Sheet & P&L
+    "LITIGATION": 7,             # Reaches Summary of Outstanding Litigation counts & amounts table
 }
+
+COMPACT_OUTPUT_TEMPLATE = """{
+  "company_name": "FULL LEGAL NAME OF COMPANY",
+  "issue_structure": {
+    "fresh_issue_cr": 120.79,
+    "ofs_cr": 29.64,
+    "ofs_shares": 5200000,
+    "ofs_percentage": 19.7,
+    "objects_summary": ["Repayment of borrowings", "Capital expenditure", "General corporate purposes"],
+    "source_page": 1
+  },
+  "financials": [
+    {"fiscal_year": "FY24", "revenue_cr": 410.5, "pat_cr": 18.2, "total_debt_cr": 65.0, "source_page": 1},
+    {"fiscal_year": "FY25", "revenue_cr": 512.0, "pat_cr": 25.4, "total_debt_cr": 72.1, "source_page": 1},
+    {"fiscal_year": "FY26", "revenue_cr": 620.3, "pat_cr": 32.8, "total_debt_cr": 70.5, "source_page": 1}
+  ],
+  "litigation": {
+    "company_cases_count": 4,
+    "promoter_cases_count": 2,
+    "subsidiary_cases_count": 0,
+    "total_amount_involved_cr": 12.45,
+    "source_page": 1
+  },
+  "valuation": {
+    "issue_pe_upper": 18.5,
+    "peer_avg_pe": 24.2,
+    "peer_min_pe": 15.0,
+    "peer_max_pe": 34.0,
+    "ronw_pct": 20.02,
+    "nav_per_share": 42.15,
+    "source_page": 1
+  },
+  "top_risk_factors": [
+    {
+      "category": "Customer Concentration",
+      "headline": "Concise risk headline",
+      "detail": "Factual summary under 380 characters.",
+      "source_page": 1
+    }
+  ]
+}"""
 
 
 def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
@@ -55,7 +126,6 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     total_pages = len(doc)
     detected: dict[str, int] = {}
 
-    # 1. Embedded PDF bookmarks / outline
     try:
         for _level, title, page_num in doc.get_toc():
             if not (2 <= page_num <= total_pages):
@@ -66,7 +136,6 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     except Exception:
         pass
 
-    # 2. Early Table of Contents pages (pages 2-20)
     toc_scan_limit = min(total_pages, 20)
     for page_idx in range(1, toc_scan_limit):
         if len(detected) == len(SECTION_PATTERNS):
@@ -84,7 +153,6 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
                 if sec_name not in detected and pattern.search(clean_line):
                     detected[sec_name] = target_pg
 
-    # 3. Body page header fallback
     for sec_name, pattern in SECTION_PATTERNS.items():
         if sec_name in detected:
             continue
@@ -98,14 +166,14 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     return detected
 
 
-def build_sliced_context(doc: fitz.Document, max_chars: int = 115_000) -> str:
+def build_sliced_context(doc: fitz.Document, max_chars: int = 92_000) -> str:
     """Assemble targeted page excerpts tagged with explicit [PAGE N] markers."""
     total_pages = len(doc)
     detected = detect_section_pages(doc)
     print(f"Detected section start pages: {detected}")
 
     pages_to_include: set[int] = set()
-    for p in range(1, min(total_pages + 1, 5)):
+    for p in range(1, min(total_pages + 1, 4)):
         pages_to_include.add(p)
 
     for sec_name, window in SECTION_WINDOW_PAGES.items():
@@ -116,8 +184,8 @@ def build_sliced_context(doc: fitz.Document, max_chars: int = 115_000) -> str:
         for p in range(start_pg, min(total_pages + 1, start_pg + window)):
             pages_to_include.add(p)
 
-    if len(pages_to_include) <= 4 and total_pages > 4:
-        for p in range(1, min(total_pages + 1, 25)):
+    if len(pages_to_include) <= 3 and total_pages > 3:
+        for p in range(1, min(total_pages + 1, 20)):
             pages_to_include.add(p)
 
     ordered_pages = sorted(pages_to_include)
@@ -146,14 +214,61 @@ def _strip_json_fences(raw: str) -> str:
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
         cleaned = re.sub(r"\s*```$", "", cleaned)
+    first_brace = cleaned.find("{")
+    last_brace = cleaned.rfind("}")
+    if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
+        cleaned = cleaned[first_brace : last_brace + 1]
     return cleaned.strip()
+
+
+def _discover_live_free_models() -> list[str]:
+    try:
+        resp = httpx.get(OPENROUTER_MODELS_URL, timeout=15)
+        if resp.status_code != 200:
+            return []
+        models = resp.json().get("data") or []
+        discovered = []
+        skip_words = ("embed", "tts", "stt", "transcribe", "safety", "guard", "audio", "voice", "toolcall")
+        for m in models:
+            mid = str(m.get("id") or "")
+            ctx = int(m.get("context_length") or 0)
+            if mid.startswith("~") or not mid.endswith(":free") or ctx < 64_000:
+                continue
+            if any(w in mid.lower() for w in skip_words):
+                continue
+            discovered.append(mid)
+        return discovered
+    except Exception:
+        return []
 
 
 def _get_models_list() -> list[str]:
     env_models = os.getenv("OPENROUTER_MODELS", "").strip()
     if env_models:
         return [m.strip() for m in env_models.split(",") if m.strip()]
-    return DEFAULT_FREE_MODELS
+
+    ordered: list[str] = list(DEFAULT_FREE_MODELS)
+    for live_id in _discover_live_free_models():
+        if live_id not in ordered:
+            ordered.append(live_id)
+    return ordered
+
+
+def _enrich_with_upper_price(parsed: dict, upper_price: float | None) -> dict:
+    """Compute OFS Cr and OFS % deterministically when RHP left rupee totals as [●] placeholders."""
+    issue = parsed.get("issue_structure")
+    if isinstance(issue, dict):
+        ofs_shares = issue.get("ofs_shares")
+        if issue.get("ofs_cr") is None and ofs_shares and upper_price:
+            issue["ofs_cr"] = round((float(ofs_shares) * float(upper_price)) / 1e7, 2)
+
+        fresh_cr = issue.get("fresh_issue_cr")
+        ofs_cr = issue.get("ofs_cr")
+        if issue.get("ofs_percentage") is None and fresh_cr and ofs_cr:
+            total_cr = float(fresh_cr) + float(ofs_cr)
+            if total_cr > 0:
+                issue["ofs_percentage"] = round((float(ofs_cr) / total_cr) * 100, 1)
+    return parsed
 
 
 def extract_drhp_report(
@@ -162,11 +277,15 @@ def extract_drhp_report(
     filing_type: str = "DRHP",
     board: str = "Mainboard",
     company_name: str | None = None,
+    upper_price: float | None = None,
 ) -> DRHPReport:
     """Slice key sections from a SEBI DRHP/RHP PDF and extract structured JSON via OpenRouter."""
+    _load_dotenv()
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENROUTER_API_KEY environment variable is not set.")
+        raise RuntimeError(
+            "OPENROUTER_API_KEY is not set. Run `set OPENROUTER_API_KEY=your_key` in CMD or add it to .env."
+        )
 
     pdf_path = Path(pdf_path)
     doc = fitz.open(pdf_path)
@@ -174,36 +293,35 @@ def extract_drhp_report(
     context_text = build_sliced_context(doc)
     doc.close()
 
-    schema_json = json.dumps(DRHPReport.model_json_schema(), indent=2)
-    system_prompt = (
-        "You are a precision Indian SEBI IPO filing parser. Extract strictly factual data "
-        "from the provided DRHP/RHP page excerpts into valid JSON matching the target schema. "
-        "Never guess or invent numbers—use null when a metric is not disclosed. "
-        "Convert all monetary values into INR Crores (note: 10 million = 1 Crore; 1,000 lakhs = 10 Crores). "
-        "Cite exact integer PDF page numbers from the [PAGE N] markers."
+    price_hint = (
+        f"Known Upper Price Band from exchange filing: ₹{upper_price}. "
+        f"Use ₹{upper_price} to calculate `fresh_issue_cr`, `ofs_cr` (= shares * {upper_price} / 10^7), "
+        f"and `issue_pe_upper` (= {upper_price} / latest FY basic or diluted EPS) wherever the RHP has '[●]' blanks."
+        if upper_price
+        else ""
     )
 
-    user_prompt = f"""Extract the IPO filing report for slug `{slug}` (filing_type: `{filing_type}`, board: `{board}`).
+    system_prompt = (
+        "You are a precision Indian SEBI IPO filing parser. Extract strictly factual data "
+        "from the provided DRHP/RHP page excerpts into valid JSON matching the template. "
+        "Never guess or invent numbers—use null when a metric is not disclosed. "
+        "Convert all monetary values into INR Crores (10 million = 1 Crore; 1,000 lakhs = 10 Crores). "
+        "Cite exact integer PDF page numbers from the [PAGE N] markers. Output ONLY valid JSON."
+    )
 
-Extraction Rules:
+    user_prompt = f"""Extract the IPO filing report for `{slug}` (filing_type: `{filing_type}`, board: `{board}`).
+{price_hint}
+
+Rules:
 1. `company_name`: Full legal company name from the cover page{f' (hint: {company_name})' if company_name else ''}.
-2. `issue_structure`:
-   - `fresh_issue_cr` and `ofs_cr` in INR Crores (convert from ₹ million by dividing by 10).
-   - `ofs_shares`: Integer number of OFS shares if disclosed.
-   - `ofs_percentage`: Percentage of total offer that is OFS (`round(ofs_cr / (fresh_issue_cr + ofs_cr) * 100, 1)` when both are known).
-   - `objects_summary`: 3-6 concise bullet points of Fresh Issue objects.
-3. `financials`: Restated consolidated financials for each fiscal year disclosed (e.g., FY23, FY24, FY25, 9MFY26) with `revenue_cr`, `pat_cr`, `total_debt_cr`, and `source_page`.
-4. `litigation`: Total cases involving Company, Promoters, Subsidiaries, and `total_amount_involved_cr` in INR Crores.
-5. `valuation`: Extract strictly from the "Basis for Issue Price" / "Basis for Offer Price" section:
-   - `issue_pe_upper`: P/E ratio at the upper price band (null if loss-making or not yet priced).
-   - `peer_avg_pe`, `peer_min_pe`, `peer_max_pe`: Listed industry peer P/E multiples from the peer comparison table.
-   - `ronw_pct`: Return on Net Worth (%) for the latest full fiscal year.
-   - `nav_per_share`: Net Asset Value per share (₹) for the latest fiscal year.
-   - `source_page`: PDF page number where the valuation table appears.
-6. `top_risk_factors`: Extract 6 to 10 material business/operational/regulatory risks from the Risk Factors chapter (skip generic cover-page disclaimers). Keep each `detail` strictly under 400 characters.
+2. `issue_structure`: `fresh_issue_cr` and `ofs_cr` in INR Crores (divide ₹ million by 10); integer `ofs_shares`; `ofs_percentage` = `round(ofs_cr / (fresh_issue_cr + ofs_cr) * 100, 1)` when both are known; `objects_summary` (3-6 concise bullets from Objects of the Offer); `source_page` (integer).
+3. `financials`: Restated consolidated figures for each full fiscal year disclosed (e.g. FY24, FY25, FY26) with `revenue_cr`, `pat_cr`, `total_debt_cr` (total borrowings), and `source_page` (integer).
+4. `litigation`: From Outstanding Litigation summary table: `company_cases_count`, `promoter_cases_count`, `subsidiary_cases_count`, `total_amount_involved_cr` in INR Crores, and `source_page` (integer).
+5. `valuation`: From "Basis for Issue Price" / "Basis for Offer Price": `issue_pe_upper` (at upper price band), `peer_avg_pe` (industry composite or average of listed peers), `peer_min_pe`, `peer_max_pe`, `ronw_pct` (Return on Net Worth % for latest full FY), `nav_per_share` (₹), and `source_page` (integer).
+6. `top_risk_factors`: 6 to 8 material business/operational/regulatory risks from the Risk Factors chapter (skip generic cover disclaimers). Keep each `detail` under 380 characters and cite integer `source_page`.
 
-Target JSON Schema:
-{schema_json}
+Required JSON Structure (replace sample values with extracted figures or null):
+{COMPACT_OUTPUT_TEMPLATE}
 
 Return ONLY raw JSON (no markdown fences, no commentary).
 
@@ -217,6 +335,7 @@ Filing Excerpts:
         "HTTP-Referer": "[https://drhp-lens.arunkhanchandani05.workers.dev](https://drhp-lens.arunkhanchandani05.workers.dev)",
         "X-Title": "DRHP Lens",
     }
+    timeout = httpx.Timeout(connect=20.0, read=180.0, write=30.0, pool=20.0)
 
     last_error = None
     for model in _get_models_list():
@@ -228,20 +347,33 @@ Filing Excerpts:
                 json={
                     "model": model,
                     "temperature": 0.1,
+                    "max_tokens": 8192,
+                    "reasoning": {"max_tokens": 512, "exclude": True},
                     "messages": [
                         {"role": "system", "content": system_prompt},
                         {"role": "user", "content": user_prompt},
                     ],
                 },
-                timeout=120,
+                timeout=timeout,
             )
             if resp.status_code != 200:
                 print(f"HTTP {resp.status_code} on {model}: {resp.text[:250]}")
                 continue
 
             data = resp.json()
-            raw_content = data["choices"][0]["message"]["content"]
-            parsed = json.loads(_strip_json_fences(raw_content))
+            choices = data.get("choices") or []
+            if not choices:
+                print(f"Empty choices returned by {model}; falling back...")
+                continue
+
+            message = choices[0].get("message") or {}
+            raw_content = message.get("content")
+            if not raw_content or not str(raw_content).strip():
+                print(f"Empty message content on {model} (reasoning exhausted tokens); falling back...")
+                continue
+
+            parsed = json.loads(_strip_json_fences(str(raw_content)))
+            parsed = _enrich_with_upper_price(parsed, upper_price)
 
             parsed["slug"] = slug
             parsed["filing_type"] = filing_type
@@ -249,7 +381,8 @@ Filing Excerpts:
             parsed["extracted_at"] = datetime.now(timezone.utc).isoformat()
 
             report = DRHPReport.model_validate(parsed)
-            print(f"Success with {model}! Passed Pydantic validation.")
+            used_model = data.get("model") or model
+            print(f"Success with {used_model}! Passed Pydantic validation.")
             return report
 
         except ValidationError as ve:

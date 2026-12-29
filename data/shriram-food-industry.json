@@ -1,27 +1,41 @@
 {
-  "company_name": "SHRIRAM FOOD INDUSTRY LIMITED",
+  "company_name": "Shriram Food Industry Limited",
   "slug": "shriram-food-industry",
   "filing_type": "RHP",
-  "extracted_at": "2026-12-29T08:19:26.294123+00:00",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-29T13:20:34.450451+00:00",
   "issue_structure": {
-    "fresh_issue_cr": null,
-    "ofs_cr": null,
+    "fresh_issue_cr": 120.96,
+    "ofs_cr": 29.76,
     "ofs_shares": 5200000,
-    "ofs_percentage": null,
+    "ofs_percentage": 19.8,
     "objects_summary": [
-      "Fresh issue of equity shares",
-      "Offer for sale by promoter shareholders",
-      "Book building process as per SEBI ICDR Regulations 2018"
+      "Repayment and/or pre-payment of certain borrowings availed by the Company from banks or financial institutions",
+      "General corporate purposes"
     ],
     "source_page": 1
   },
   "financials": [
     {
       "fiscal_year": "FY24",
-      "revenue_cr": null,
-      "pat_cr": null,
-      "total_debt_cr": null,
-      "source_page": 1
+      "revenue_cr": 666.05,
+      "pat_cr": 14.48,
+      "total_debt_cr": 10.35,
+      "source_page": 82
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 1359.45,
+      "pat_cr": 42.76,
+      "total_debt_cr": 20.02,
+      "source_page": 82
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 1346.15,
+      "pat_cr": 32.35,
+      "total_debt_cr": 33.19,
+      "source_page": 82
     }
   ],
   "litigation": {
@@ -31,25 +45,51 @@
     "total_amount_involved_cr": null,
     "source_page": 1
   },
-  "board": "Mainboard",
+  "valuation": {
+    "issue_pe_upper": 14.82,
+    "peer_avg_pe": null,
+    "peer_min_pe": null,
+    "peer_max_pe": null,
+    "ronw_pct": null,
+    "nav_per_share": null,
+    "source_page": 120
+  },
   "top_risk_factors": [
     {
-      "category": "First Issue Risk",
-      "headline": "No formal market for Equity Shares since this is the first public issue",
-      "detail": "The DRHP states this being the first public issue of Equity Shares of our Company, there has been no formal market for the Equity Shares. The Floor Price, Cap Price and Offer Price... should not be considered to be indicative of the market price of the Equity Shares after the Equity Shares are listed.",
-      "source_page": 1
+      "category": "Export Concentration Risk",
+      "headline": "Revenue significantly dependent on export sales, exposing the company to international market dynamics and regulatory changes",
+      "detail": "As per RHP, ~89-90% of revenue from trading vertical is from exports; any adverse regulatory environment or suspension of export registrations may materially affect business, results of operations, and financial condition (Page 32)",
+      "source_page": 32
     },
     {
-      "category": "Market Trading Risk",
-      "headline": "No assurance of active or sustained trading post-listing",
-      "detail": "No assurance can be given regarding an active and/or sustained trading in the Equity Shares nor regarding the price at which the Equity Shares will be traded after listing.",
-      "source_page": 1
+      "category": "China Export Suspension",
+      "headline": "GACC suspension of Company's rice export registration to China pending review",
+      "detail": "In March 2026, GACC suspended Company's registration for export of rice to China; revenue from China operations was \u20b922,335.79 lakhs (16.59% of revenue from operations in FY26) (Page 34)",
+      "source_page": 34
     },
     {
-      "category": "SEBI Regulatory Risk",
-      "headline": "Equity Shares not recommended or approved by SEBI",
-      "detail": "The Equity Shares in the Offer have not been recommended or approved by the Securities and Exchange Board of India (\u201cSEBI\u201d), nor does SEBI guarantee the accuracy or adequacy of the contents of this Red Herring Prospectus.",
-      "source_page": 1
+      "category": "Product Concentration Risk",
+      "headline": "~72-88% of revenue from operations derived from Parboiled Rice and 100% Broken Rice categories",
+      "detail": "Product concentration exposes the company to segment-specific risks including price volatility, raw material availability shifts, and changes in customer preferences across geographies (Page 35)",
+      "source_page": 35
+    },
+    {
+      "category": "Regulatory and Policy Risk",
+      "headline": "Government export bans, duties, and MEP restrictions historically impact revenue and profitability",
+      "detail": "Fiscal 2024 saw export ban on non-basmati white rice and 20% duty on parboiled rice, resulting in PAT decline to \u20b91,447.87 lakhs; policy changes subsequently impacted FY25-26 performance (Page 36)",
+      "source_page": 36
+    },
+    {
+      "category": "Raw Material Price and Availability Volatility",
+      "headline": "Manufacturing operations dependent on paddy/raw rice cost and availability beyond company control",
+      "detail": "Paddy price volatility influenced by monsoon performance, government MSP revisions, and global commodity trends; working capital intensive due to seasonal procurement (Page 36)",
+      "source_page": 36
+    },
+    {
+      "category": "Foreign Exchange Rate Risk",
+      "headline": "Export revenue exposed to foreign currency fluctuation with minimal hedging strategy",
+      "detail": "Company follows minimal hedging strategy; sharp appreciation of Rupee or weakening of foreign currencies could lead to reduced earnings and affect financial performance (Page 34)",
+      "source_page": 34
     }
   ],
   "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."

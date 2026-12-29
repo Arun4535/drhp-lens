@@ -1,25 +1,42 @@
 {
-  "company_name": "OSWAL CABLES LIMITED",
+  "company_name": "Oswal Cables Limited",
   "slug": "oswal-cables",
   "filing_type": "RHP",
-  "extracted_at": "2026-12-29T08:09:11.746497+00:00",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-29T13:20:02.662367+00:00",
   "issue_structure": {
     "fresh_issue_cr": 300.0,
-    "ofs_cr": null,
+    "ofs_cr": 135.0,
     "ofs_shares": 12736000,
-    "ofs_percentage": null,
+    "ofs_percentage": 31.0,
     "objects_summary": [
-      "Fresh Issue of up to [\u25cf] Equity Shares of face value \u20b9 5/- each aggregating up to \u20b9 3,000.00 million and Offer for Sale of up to 12,736,000 Equity Shares of face value \u20b9 5/- each"
+      "Funding capital expenditure requirements for setting up a new project",
+      "Repayment/pre-payment, in part or full, of certain borrowings availed by the Company",
+      "General Corporate Purposes"
     ],
-    "source_page": 1
+    "source_page": 121
   },
   "financials": [
     {
-      "fiscal_year": "Not disclosed in provided excerpt",
-      "revenue_cr": null,
-      "pat_cr": null,
-      "total_debt_cr": null,
-      "source_page": 1
+      "fiscal_year": "FY24",
+      "revenue_cr": 487.75,
+      "pat_cr": 26.74,
+      "total_debt_cr": 104.34,
+      "source_page": 81
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 630.42,
+      "pat_cr": 29.77,
+      "total_debt_cr": 118.43,
+      "source_page": 81
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 614.77,
+      "pat_cr": 28.93,
+      "total_debt_cr": 233.32,
+      "source_page": 81
     }
   ],
   "litigation": {
@@ -29,25 +46,63 @@
     "total_amount_involved_cr": null,
     "source_page": 1
   },
-  "board": "Mainboard",
+  "valuation": {
+    "issue_pe_upper": 69.28,
+    "peer_avg_pe": null,
+    "peer_min_pe": null,
+    "peer_max_pe": null,
+    "ronw_pct": null,
+    "nav_per_share": null,
+    "source_page": 81
+  },
   "top_risk_factors": [
     {
-      "category": "First Offer / Market Risk",
-      "headline": "First public issue with no prior trading market",
-      "detail": "This being the first public issue of the Equity Shares of our Company, there has been no formal market for the Equity Shares. No assurance can be given regarding an active or sustained trading in the Equity Shares nor regarding the price at which the Equity Shares will be traded after listing.",
-      "source_page": 1
+      "category": "Customer Concentration",
+      "headline": "Dependence on top customers",
+      "detail": "Over 57% of operating revenue came from top ten customers in the six months ended September 30, 2026 and preceding three Fiscals; top customer contributed 21.58% in H1 FY27. Loss of top customers could materially affect business and financial condition.",
+      "source_page": 34
     },
     {
-      "category": "General Investment Risk",
-      "headline": "Risk of losing entire investment",
-      "detail": "Investments in equity and equity-related securities involve a degree of risk and Bidders should not invest any funds in the Offer unless they can afford to take the risk of losing their entire investment.",
-      "source_page": 1
+      "category": "Industry Concentration",
+      "headline": "Revenue concentrated in energy transmission and distribution",
+      "detail": "83.11%, 82.76%, 83.89% and 84.73% of revenue from operations in H1 FY27, FY26, FY25 and FY24 respectively was from the energy transmission and distribution industry. A downturn may adversely affect revenue and cash flows.",
+      "source_page": 35
     },
     {
-      "category": "Regulatory Disclaimer",
-      "headline": "SEBI has not recommended or approved the Offer",
-      "detail": "The Equity Shares in the Offer have neither been recommended, nor approved by the Securities and Exchange Board of India (\u201cSEBI\u201d), nor does SEBI guarantee the accuracy or adequacy of the contents of the Red Herring Prospectus.",
-      "source_page": 1
+      "category": "Operational Concentration",
+      "headline": "Significant dependence on Jaipur Unit-I",
+      "detail": "Operations are spread across three Units, but the Company is significantly dependent on Jaipur Unit-I, exposing operations to potential risks arising from local and regional factors.",
+      "source_page": 32
+    },
+    {
+      "category": "Cash Flow",
+      "headline": "Negative operating cash flow in Fiscal 2026",
+      "detail": "The Company experienced negative cash flow from operating activities in Fiscal 2026. If this recurs, it could have a material adverse effect on financial condition and results of operations.",
+      "source_page": 32
+    },
+    {
+      "category": "Receivables",
+      "headline": "Trade receivable collection challenges",
+      "detail": "The Company has faced challenges in collection of some trade receivables in the past. Inability to collect receivables, or continued delays or defaults, may affect cash flows and results of operations.",
+      "source_page": 32
+    },
+    {
+      "category": "Dilution",
+      "headline": "Future equity issuance may dilute shareholding",
+      "detail": "Any future issuance of Equity Shares or convertible securities may dilute shareholding, and sales of Equity Shares by major shareholders may adversely affect the trading price of the Equity Shares.",
+      "source_page": 73
+    },
+    {
+      "category": "Regulatory",
+      "headline": "Changing laws and legal uncertainties",
+      "detail": "Changing laws, rules and regulations in India and legal uncertainties, including adverse application of corporate and tax laws, may adversely affect business, cash flows, prospects and results of operations.",
+      "source_page": 75
+    },
+    {
+      "category": "Macroeconomic",
+      "headline": "Political, economic and other external factors",
+      "detail": "Political, economic or other factors beyond control, including Indian economic conditions, interest rates, inflation, exchange rates and natural disasters, may adversely affect business, financial condition and results of operations.",
+      "source_page": 75
     }
   ],
   "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T11:17:21.031209+00:00",
+  "updated_at": "2026-12-29T12:15:36.032865+00:00",
   "ipos": [
     {
       "company_name": "Oswal Cables Limited",
@@ -17,9 +17,9 @@
       "min_investment": null,
       "subscription": {
         "qib": 0.23,
-        "nii": 1.4,
-        "retail": 0.94,
-        "total": 0.77
+        "nii": 1.43,
+        "retail": 0.95,
+        "total": 0.78
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -40,9 +40,9 @@
       "min_investment": null,
       "subscription": {
         "qib": 8.02,
-        "nii": 2.23,
-        "retail": 1.18,
-        "total": 4.47
+        "nii": 2.28,
+        "retail": 1.21,
+        "total": 4.51
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -63,9 +63,9 @@
       "min_investment": null,
       "subscription": {
         "qib": 0.67,
-        "nii": 3.28,
-        "retail": 1.31,
-        "total": 2.44
+        "nii": 3.33,
+        "retail": 1.33,
+        "total": 2.46
       },
       "listing_price": null,
       "listing_gain_pct": null
@@ -88,62 +88,8 @@
         "qib": null,
         "nii": null,
         "retail": null,
-        "total": 178.96
+        "total": 180.66
       },
-      "listing_price": null,
-      "listing_gain_pct": null
-    },
-    {
-      "company_name": "SDE",
-      "slug": "sde",
-      "symbol": "SDE",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "-",
-      "price_band": "-",
-      "issue_price": null,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": null,
-      "listing_gain_pct": null
-    },
-    {
-      "company_name": "SUPREET",
-      "slug": "supreet",
-      "symbol": "SUPREET",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "-",
-      "price_band": "-",
-      "issue_price": null,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": null,
-      "listing_gain_pct": null
-    },
-    {
-      "company_name": "KBUILD",
-      "slug": "kbuild",
-      "symbol": "KBUILD",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "-",
-      "price_band": "-",
-      "issue_price": null,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
       "listing_price": null,
       "listing_gain_pct": null
     },
@@ -182,24 +128,6 @@
       "subscription": null,
       "listing_price": 826.05,
       "listing_gain_pct": 53.26
-    },
-    {
-      "company_name": "NDRINVIT",
-      "slug": "ndrinvit",
-      "symbol": "NDRINVIT",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "-",
-      "price_band": "-",
-      "issue_price": null,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": null,
-      "listing_gain_pct": null
     },
     {
       "company_name": "Carlsberg India Limited",
@@ -470,24 +398,6 @@
       "subscription": null,
       "listing_price": 143.15,
       "listing_gain_pct": 10.12
-    },
-    {
-      "company_name": "9AEL29",
-      "slug": "9ael29",
-      "symbol": "9AEL29",
-      "ticker": null,
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "16-DEC-2026",
-      "price_band": "1000",
-      "issue_price": 1000.0,
-      "lot_size": null,
-      "min_investment": null,
-      "subscription": null,
-      "listing_price": null,
-      "listing_gain_pct": null
     },
     {
       "company_name": "Aditya Creative Ornaments Limited",

@@ -4,6 +4,20 @@ from typing import Optional
 from pydantic import BaseModel, Field, field_validator
 
 
+def _collapse_ws(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _coerce_page(val, default: int = 1) -> int:
+    if val is None or val == "":
+        return default
+    try:
+        pg = int(float(str(val).strip()))
+        return pg if pg >= 1 else default
+    except (ValueError, TypeError):
+        return default
+
+
 class IssueStructure(BaseModel):
     fresh_issue_cr: Optional[float] = Field(
         None, description="Fresh issue size in INR Crores (convert from millions by dividing by 10)"
@@ -22,6 +36,11 @@ class IssueStructure(BaseModel):
         description="Concise bullet points summarizing Objects of the Fresh Issue",
     )
     source_page: int = Field(1, description="1-indexed PDF page number for issue structure")
+
+    @field_validator("source_page", mode="before")
+    @classmethod
+    def validate_page(cls, v):
+        return _coerce_page(v, 1)
 
     @field_validator("objects_summary", mode="before")
     @classmethod
@@ -46,6 +65,11 @@ class FinancialRecord(BaseModel):
     )
     source_page: int = Field(1, description="1-indexed PDF page number for restated financials")
 
+    @field_validator("source_page", mode="before")
+    @classmethod
+    def validate_page(cls, v):
+        return _coerce_page(v, 1)
+
 
 class LitigationSummary(BaseModel):
     company_cases_count: Optional[int] = Field(
@@ -61,6 +85,11 @@ class LitigationSummary(BaseModel):
         None, description="Aggregate quantifiable amount involved across proceedings in INR Crores"
     )
     source_page: int = Field(1, description="1-indexed PDF page number for litigation summary")
+
+    @field_validator("source_page", mode="before")
+    @classmethod
+    def validate_page(cls, v):
+        return _coerce_page(v, 1)
 
 
 class ValuationMetrics(BaseModel):
@@ -101,18 +130,19 @@ class RiskFactor(BaseModel):
     )
     source_page: int = Field(1, description="1-indexed PDF page number where this risk appears")
 
+    @field_validator("source_page", mode="before")
+    @classmethod
+    def validate_page(cls, v):
+        return _coerce_page(v, 1)
+
     @field_validator("detail", mode="before")
     @classmethod
     def clamp_detail_length(cls, v):
-        text = re_collapse(str(v or ""))
+        text = _collapse_ws(str(v or ""))
         if len(text) <= 450:
             return text
         trimmed = text[:447].rsplit(" ", 1)[0]
         return f"{trimmed}..."
-
-
-def re_collapse(text: str) -> str:
-    return " ".join(text.split())
 
 
 class DRHPReport(BaseModel):
