@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T07:45:27.746643+00:00",
+  "updated_at": "2026-12-29T07:44:15.442071+00:00",
   "stats": {
     "nse_raw": 29,
     "unified_total": 29,
@@ -12,7 +12,7 @@
       "symbol": "OSWALCABLE",
       "slug": "oswal-cables",
       "board": "Mainboard",
-      "status": "Upcoming",
+      "status": "Open",
       "open_date": "28-Dec-2026",
       "close_date": "30-Dec-2026",
       "listing_date": null,
@@ -20,6 +20,12 @@
       "issue_price": null,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "total": 0.54
+      },
       "source": "NSE"
     },
     {
@@ -27,7 +33,7 @@
       "symbol": "SFIL",
       "slug": "shriram-food-industry",
       "board": "Mainboard",
-      "status": "Upcoming",
+      "status": "Open",
       "open_date": "28-Dec-2026",
       "close_date": "30-Dec-2026",
       "listing_date": null,
@@ -35,6 +41,12 @@
       "issue_price": null,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "total": 3.6
+      },
       "source": "NSE"
     },
     {
@@ -42,7 +54,7 @@
       "symbol": "TRANSLINE",
       "slug": "transline-technologies",
       "board": "Mainboard",
-      "status": "Upcoming",
+      "status": "Open",
       "open_date": "28-Dec-2026",
       "close_date": "30-Dec-2026",
       "listing_date": null,
@@ -50,6 +62,12 @@
       "issue_price": null,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "total": 1.89
+      },
       "source": "NSE"
     },
     {
@@ -57,7 +75,7 @@
       "symbol": "CONCEPTIA",
       "slug": "conceptia-technologies",
       "board": "SME",
-      "status": "Upcoming",
+      "status": "Open",
       "open_date": "28-Dec-2026",
       "close_date": "30-Dec-2026",
       "listing_date": null,
@@ -65,36 +83,44 @@
       "issue_price": null,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "total": 110.5
+      },
       "source": "NSE"
     },
     {
-      "company_name": "Carlsberg India Limited",
-      "symbol": "CARLINDIA",
-      "slug": "carlsberg",
+      "company_name": "Eco Fuel Systems (India) Limited",
+      "symbol": "ECOFUEL",
+      "slug": "eco-fuel-systems",
+      "board": "SME",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "29-DEC-2026",
+      "price_band": "108",
+      "issue_price": 108.0,
+      "listing_price": null,
+      "listing_gain_pct": null,
+      "subscription": null,
+      "source": "NSE"
+    },
+    {
+      "company_name": "Anjali LabTech Limited",
+      "symbol": "ANJALILAB",
+      "slug": "anjali-labtech",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "24-DEC-2026",
-      "price_band": "   425",
-      "issue_price": 425.0,
-      "listing_price": 503.8,
-      "listing_gain_pct": 18.54,
-      "source": "NSE"
-    },
-    {
-      "company_name": "Hotel Polo Towers Limited",
-      "symbol": "HOTELPOLO",
-      "slug": "hotel-polo-towers",
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "24-DEC-2026",
-      "price_band": "   268",
-      "issue_price": 268.0,
-      "listing_price": 242.0,
-      "listing_gain_pct": -9.7,
+      "listing_date": "28-DEC-2026",
+      "price_band": "   539",
+      "issue_price": 539.0,
+      "listing_price": 815.8,
+      "listing_gain_pct": 51.35,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -108,8 +134,25 @@
       "listing_date": "24-DEC-2026",
       "price_band": "   819",
       "issue_price": 819.0,
-      "listing_price": 974.0,
-      "listing_gain_pct": 18.93,
+      "listing_price": 897.6,
+      "listing_gain_pct": 9.6,
+      "subscription": null,
+      "source": "NSE"
+    },
+    {
+      "company_name": "Hotel Polo Towers Limited",
+      "symbol": "HOTELPOLO",
+      "slug": "hotel-polo-towers",
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "24-DEC-2026",
+      "price_band": "   268",
+      "issue_price": 268.0,
+      "listing_price": 225.85,
+      "listing_gain_pct": -15.73,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -123,8 +166,25 @@
       "listing_date": "24-DEC-2026",
       "price_band": "   153",
       "issue_price": 153.0,
-      "listing_price": 166.86,
-      "listing_gain_pct": 9.06,
+      "listing_price": 166.67,
+      "listing_gain_pct": 8.93,
+      "subscription": null,
+      "source": "NSE"
+    },
+    {
+      "company_name": "Carlsberg India Limited",
+      "symbol": "CARLINDIA",
+      "slug": "carlsberg",
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "24-DEC-2026",
+      "price_band": "   425",
+      "issue_price": 425.0,
+      "listing_price": 508.65,
+      "listing_gain_pct": 19.68,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -140,6 +200,7 @@
       "issue_price": 120.0,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -153,8 +214,9 @@
       "listing_date": "23-DEC-2026",
       "price_band": "   110",
       "issue_price": 110.0,
-      "listing_price": 112.06,
-      "listing_gain_pct": 1.87,
+      "listing_price": 108.21,
+      "listing_gain_pct": -1.63,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -168,8 +230,9 @@
       "listing_date": "23-DEC-2026",
       "price_band": "    72",
       "issue_price": 72.0,
-      "listing_price": 73.02,
-      "listing_gain_pct": 1.42,
+      "listing_price": 68.17,
+      "listing_gain_pct": -5.32,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -185,6 +248,7 @@
       "issue_price": 118.0,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -200,21 +264,7 @@
       "issue_price": 194.0,
       "listing_price": null,
       "listing_gain_pct": null,
-      "source": "NSE"
-    },
-    {
-      "company_name": "Atomberg Technologies Limited",
-      "symbol": "ATOMBERG",
-      "slug": "atomberg-technologies",
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "18-DEC-2026",
-      "price_band": "   127",
-      "issue_price": 127.0,
-      "listing_price": 172.54,
-      "listing_gain_pct": 35.86,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -228,23 +278,25 @@
       "listing_date": "18-DEC-2026",
       "price_band": "    13",
       "issue_price": 13.0,
-      "listing_price": 17.23,
-      "listing_gain_pct": 32.54,
+      "listing_price": 16.54,
+      "listing_gain_pct": 27.23,
+      "subscription": null,
       "source": "NSE"
     },
     {
-      "company_name": "Social Worth Technologies Limited",
-      "symbol": "FIBE",
-      "slug": "social-worth-technologies",
+      "company_name": "Atomberg Technologies Limited",
+      "symbol": "ATOMBERG",
+      "slug": "atomberg-technologies",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "17-DEC-2026",
-      "price_band": "   179",
-      "issue_price": 179.0,
-      "listing_price": 212.71,
-      "listing_gain_pct": 18.83,
+      "listing_date": "18-DEC-2026",
+      "price_band": "   127",
+      "issue_price": 127.0,
+      "listing_price": 175.59,
+      "listing_gain_pct": 38.26,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -258,23 +310,25 @@
       "listing_date": "17-DEC-2026",
       "price_band": "   422",
       "issue_price": 422.0,
-      "listing_price": 566.95,
-      "listing_gain_pct": 34.35,
+      "listing_price": 565.45,
+      "listing_gain_pct": 33.99,
+      "subscription": null,
       "source": "NSE"
     },
     {
-      "company_name": "Veritas Finance Limited",
-      "symbol": "VERITASFIN",
-      "slug": "veritas-finance",
+      "company_name": "Social Worth Technologies Limited",
+      "symbol": "FIBE",
+      "slug": "social-worth-technologies",
       "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "16-DEC-2026",
-      "price_band": "   351",
-      "issue_price": 351.0,
-      "listing_price": 300.1,
-      "listing_gain_pct": -14.5,
+      "listing_date": "17-DEC-2026",
+      "price_band": "   179",
+      "issue_price": 179.0,
+      "listing_price": 202.1,
+      "listing_gain_pct": 12.91,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -288,8 +342,25 @@
       "listing_date": "16-DEC-2026",
       "price_band": "   130",
       "issue_price": 130.0,
-      "listing_price": 147.99,
-      "listing_gain_pct": 13.84,
+      "listing_price": 149.68,
+      "listing_gain_pct": 15.14,
+      "subscription": null,
+      "source": "NSE"
+    },
+    {
+      "company_name": "Veritas Finance Limited",
+      "symbol": "VERITASFIN",
+      "slug": "veritas-finance",
+      "board": "Mainboard",
+      "status": "Listed",
+      "open_date": null,
+      "close_date": null,
+      "listing_date": "16-DEC-2026",
+      "price_band": "   351",
+      "issue_price": 351.0,
+      "listing_price": 294.45,
+      "listing_gain_pct": -16.11,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -305,6 +376,7 @@
       "issue_price": 106.0,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -318,8 +390,9 @@
       "listing_date": "15-DEC-2026",
       "price_band": "   240",
       "issue_price": 240.0,
-      "listing_price": 248.31,
-      "listing_gain_pct": 3.46,
+      "listing_price": 234.31,
+      "listing_gain_pct": -2.37,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -333,8 +406,9 @@
       "listing_date": "15-DEC-2026",
       "price_band": "   222",
       "issue_price": 222.0,
-      "listing_price": 259.04,
-      "listing_gain_pct": 16.68,
+      "listing_price": 263.0,
+      "listing_gain_pct": 18.47,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -348,23 +422,9 @@
       "listing_date": "14-DEC-2026",
       "price_band": "   152",
       "issue_price": 152.0,
-      "listing_price": 172.35,
-      "listing_gain_pct": 13.39,
-      "source": "NSE"
-    },
-    {
-      "company_name": "Shreyas Fabtech Limited",
-      "symbol": "SFABTECH",
-      "slug": "shreyas-fabtech",
-      "board": "SME",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "14-DEC-2026",
-      "price_band": "70",
-      "issue_price": 70.0,
-      "listing_price": null,
-      "listing_gain_pct": null,
+      "listing_price": 165.14,
+      "listing_gain_pct": 8.64,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -380,36 +440,23 @@
       "issue_price": 81.0,
       "listing_price": null,
       "listing_gain_pct": null,
+      "subscription": null,
       "source": "NSE"
     },
     {
-      "company_name": "TMC Transformers (India) Limited",
-      "symbol": "TMCINDIA",
-      "slug": "tmc-transformers",
-      "board": "Mainboard",
+      "company_name": "Shreyas Fabtech Limited",
+      "symbol": "SFABTECH",
+      "slug": "shreyas-fabtech",
+      "board": "SME",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
-      "listing_date": "11-DEC-2026",
-      "price_band": "   642",
-      "issue_price": 642.0,
-      "listing_price": 750.6,
-      "listing_gain_pct": 16.92,
-      "source": "NSE"
-    },
-    {
-      "company_name": "Travelstack Tech Limited",
-      "symbol": "TRAVELPLUS",
-      "slug": "travelstack-tech",
-      "board": "Mainboard",
-      "status": "Listed",
-      "open_date": null,
-      "close_date": null,
-      "listing_date": "11-DEC-2026",
-      "price_band": "   175",
-      "issue_price": 175.0,
-      "listing_price": 147.65,
-      "listing_gain_pct": -15.63,
+      "listing_date": "14-DEC-2026",
+      "price_band": "70",
+      "issue_price": 70.0,
+      "listing_price": null,
+      "listing_gain_pct": null,
+      "subscription": null,
       "source": "NSE"
     },
     {
@@ -423,23 +470,25 @@
       "listing_date": "11-DEC-2026",
       "price_band": "   473",
       "issue_price": 473.0,
-      "listing_price": 558.85,
-      "listing_gain_pct": 18.15,
+      "listing_price": 578.15,
+      "listing_gain_pct": 22.23,
+      "subscription": null,
       "source": "NSE"
     },
     {
-      "company_name": "Shree Balajee Tapes and Packaging Limited",
-      "symbol": "SBTAPES",
-      "slug": "shree-balajee-tapes-and-packaging",
-      "board": "SME",
+      "company_name": "Travelstack Tech Limited",
+      "symbol": "TRAVELPLUS",
+      "slug": "travelstack-tech",
+      "board": "Mainboard",
       "status": "Listed",
       "open_date": null,
       "close_date": null,
       "listing_date": "11-DEC-2026",
-      "price_band": "114",
-      "issue_price": 114.0,
-      "listing_price": null,
-      "listing_gain_pct": null,
+      "price_band": "   175",
+      "issue_price": 175.0,
+      "listing_price": 142.55,
+      "listing_gain_pct": -18.54,
+      "subscription": null,
       "source": "NSE"
     }
   ]

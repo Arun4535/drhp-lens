@@ -70,6 +70,43 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
     except Exception:
         return {}
 
+def fetch_ipo_subscription(session: requests.Session, symbol: str) -> dict | None:
+    """Fetch live QIB, NII, Retail, and Total subscription multiples from NSE."""
+    url = f"{NSE_BASE}/api/ipo-active-category?symbol={quote(symbol)}"
+    try:
+        resp = session.get(url, timeout=15)
+        if resp.status_code != 200:
+            return None
+        payload = resp.json()
+        rows = (
+            payload.get("dataList")
+            or payload.get("data")
+            or (payload if isinstance(payload, list) else [])
+        )
+        if not rows:
+            return None
+
+        sub = {"qib": None, "nii": None, "retail": None, "total": None}
+        for r in rows:
+            cat = str(r.get("category") or r.get("srNo") or "").lower()
+            mult = to_float(r.get("noOfTime") or r.get("noOfTimes") or r.get("subscription"))
+            if mult is None:
+                continue
+            if "qib" in cat or "qualified" in cat:
+                sub["qib"] = round(mult, 2)
+            elif "non institutional" in cat or "nii" in cat:
+                # Avoid overwriting parent NII with bNII / sNII sub-buckets
+                if sub["nii"] is None or ("above" not in cat and "below" not in cat):
+                    sub["nii"] = round(mult, 2)
+            elif "retail" in cat or "rii" in cat:
+                sub["retail"] = round(mult, 2)
+            elif "total" in cat:
+                sub["total"] = round(mult, 2)
+
+        return sub if any(v is not None for v in sub.values()) else None
+    except Exception:
+        return None
+
 
 def normalize_nse_row(row: dict, status: str, session: requests.Session) -> dict | None:
     symbol = (row.get("symbol") or "").strip()
@@ -111,6 +148,17 @@ def normalize_nse_row(row: dict, status: str, session: requests.Session) -> dict
     if issue_price and listing_price and issue_price > 0:
         listing_gain_pct = round(((listing_price - issue_price) / issue_price) * 100, 2)
 
+    subscription = None
+    if status == "Open" and symbol:
+        subscription = fetch_ipo_subscription(session, symbol)
+        # Fallback to overall multiple if NSE includes it directly on the Open row
+        overall_fallback = to_float(row.get("noOfTime") or row.get("noOfTimes"))
+        if subscription is None and overall_fallback is not None:
+            subscription = {"qib": None, "nii": None, "retail": None, "total": round(overall_fallback, 2)}
+        elif subscription is not None and subscription["total"] is None and overall_fallback is not None:
+            subscription["total"] = round(overall_fallback, 2)
+        time.sleep(0.25)
+
     return {
         "company_name": name,
         "symbol": symbol or None,
@@ -124,6 +172,7 @@ def normalize_nse_row(row: dict, status: str, session: requests.Session) -> dict
         "issue_price": issue_price,
         "listing_price": listing_price,
         "listing_gain_pct": listing_gain_pct,
+        "subscription": subscription,
         "source": "NSE",
     }
 

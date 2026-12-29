@@ -538,6 +538,7 @@ export default function App() {
                     <th className="px-4 py-3.5">Status</th>
                     <th className="px-4 py-3.5">Dates</th>
                     <th className="px-4 py-3.5">Issue Price</th>
+                    <th className="px-4 py-3.5">Subscription</th>
                     <th className="px-4 py-3.5">Listing Price</th>
                     <th className="px-4 py-3.5">Listing Gain</th>
                     <th className="px-5 py-3.5 text-right">DRHP Lens</th>
@@ -546,7 +547,7 @@ export default function App() {
                 <tbody className="divide-y divide-slate-800/80">
                   {visibleMarketIpos.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-10 text-center text-slate-400">
+                      <td colSpan={8} className="px-5 py-10 text-center text-slate-400">
                         {marketFeed.ipos.length === 0
                           ? 'Run python -m pipeline.exchange_ipo_sync to load live NSE IPOs.'
                           : 'No IPOs match your filter.'}
@@ -595,6 +596,26 @@ export default function App() {
                           </td>
                           <td className="px-4 py-4 font-medium text-slate-200">
                             {item.issue_price ? formatPrice(item.issue_price) : item.price_band || 'TBA'}
+                          </td>
+                          <td className="px-4 py-4">
+                            {item.subscription?.total !== null && item.subscription?.total !== undefined ? (
+                              <div>
+                                <div
+                                  className={`font-semibold ${
+                                    item.subscription.total >= 1 ? 'text-emerald-400' : 'text-amber-300'
+                                  }`}
+                                >
+                                  {item.subscription.total.toFixed(2)}x
+                                </div>
+                                <div className="text-[11px] text-slate-400 mt-0.5">
+                                  QIB {item.subscription.qib !== null ? `${item.subscription.qib}x` : '—'} · NII{' '}
+                                  {item.subscription.nii !== null ? `${item.subscription.nii}x` : '—'} · RII{' '}
+                                  {item.subscription.retail !== null ? `${item.subscription.retail}x` : '—'}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-slate-500">—</span>
+                            )}
                           </td>
                           <td className="px-4 py-4 font-medium text-slate-200">
                             {formatPrice(item.listing_price)}
