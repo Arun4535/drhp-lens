@@ -1,120 +1,254 @@
 import json
 import os
 import re
-import sys
+from datetime import datetime, timezone
 from pathlib import Path
-from dotenv import load_dotenv
-from openai import OpenAI, APIError, RateLimitError
+
+import fitz  # PyMuPDF
+import httpx
 from pydantic import ValidationError
 
-from pipeline.pdf_slicer import slice_drhp
 from pipeline.schema import DRHPReport
-from datetime import datetime, timezone
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-load_dotenv()
-
-# Ordered fallback chain of OpenRouter free high-context models
-FREE_MODELS = [
-    "nvidia/nemotron-3.5-super-vl:free",       # 1M context, strong document parsing
-    "nvidia/nemotron-3.5-lightning:free",      # 1M context, fast fallback
-    "openrouter/free",                         # Auto-router (up to 200K context)
+DEFAULT_FREE_MODELS = [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-3-27b-it:free",
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "qwen/qwen-2.5-72b-instruct:free",
 ]
 
-SYSTEM_PROMPT = f"""You are a strict, factual SEBI DRHP document parser.
-Extract ONLY verifiable facts from the provided DRHP excerpts.
+SECTION_PATTERNS = {
+    "THE_OFFER": re.compile(r"\b(?:the\s+offer|the\s+issue|terms\s+of\s+the\s+offer)\b", re.IGNORECASE),
+    "OBJECTS_OF_OFFER": re.compile(r"\bobjects\s+of\s+the\s+(?:offer|issue)\b", re.IGNORECASE),
+    "BASIS_FOR_ISSUE_PRICE": re.compile(
+        r"\bbasis\s+for\s+(?:the\s+)?(?:offer|issue)\s+price\b", re.IGNORECASE
+    ),
+    "RISK_FACTORS": re.compile(r"\b(?:internal\s+)?risk\s+factors\b", re.IGNORECASE),
+    "FINANCIAL_SUMMARY": re.compile(
+        r"\b(?:summary\s+of\s+restated|restated\s+(?:consolidated\s+)?financial)\b",
+        re.IGNORECASE,
+    ),
+    "LITIGATION": re.compile(
+        r"\boutstanding\s+litigation\s+and\s+material\s+developments\b", re.IGNORECASE
+    ),
+}
 
-STRICT COMPLIANCE RULES:
-1. NEVER include investment advice, ratings, "apply/avoid" verdicts, target prices, or Grey Market Premium (GMP) references.
-2. Every financial table row, issue structure, litigation summary, and risk factor MUST include the exact integer `source_page` from the `--- [PDF PAGE X] ---` markers.
-3. All monetary figures must be in INR Crores (convert from INR Millions by dividing by 10 if the table is in millions). Use null if a figure is not present—NEVER guess or invent numbers.
-4. Return ONLY valid raw JSON matching this exact schema (no markdown fences, no commentary):
-
-{json.dumps(DRHPReport.model_json_schema(), indent=2)}
-"""
-
-
-def clean_json_response(raw_text: str) -> str:
-    """Strip markdown ```json ... ``` fences if a free model wraps its output."""
-    text = raw_text.strip()
-    match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.DOTALL)
-    if match:
-        return match.group(1)
-    # Fallback: slice from first '{' to last '}'
-    start, end = text.find("{"), text.rfind("}")
-    if start != -1 and end != -1:
-        return text[start : end + 1]
-    return text
+# Number of pages to capture after each section start page
+SECTION_WINDOW_PAGES = {
+    "THE_OFFER": 4,
+    "OBJECTS_OF_OFFER": 5,
+    "BASIS_FOR_ISSUE_PRICE": 6,
+    "RISK_FACTORS": 8,
+    "FINANCIAL_SUMMARY": 6,
+    "LITIGATION": 5,
+}
 
 
-def extract_drhp_report(pdf_path: str, slug: str) -> DRHPReport:
+def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
+    """
+    Scan the Table of Contents (pages 1-20) first, then fall back to body heading scans,
+    returning 1-indexed start pages for key RHP/DRHP sections.
+    """
+    total_pages = len(doc)
+    detected: dict[str, int] = {}
+
+    # 1. Try parsing Table of Contents on early pages (skipping cover page 1)
+    toc_scan_limit = min(total_pages, 20)
+    for page_idx in range(1, toc_scan_limit):
+        text = doc[page_idx].get_text("text")
+        if "table of contents" not in text.lower() and "section" not in text.lower():
+            continue
+        for line in text.splitlines():
+            clean_line = " ".join(line.split())
+            page_match = re.search(r"(\d{1,4})\s*$", clean_line)
+            if not page_match:
+                continue
+            target_pg = int(page_match.group(1))
+            if target_pg < 2 or target_pg > total_pages:
+                continue
+            for sec_name, pattern in SECTION_PATTERNS.items():
+                if sec_name not in detected and pattern.search(clean_line):
+                    detected[sec_name] = target_pg
+
+    # 2. Fallback: scan body pages for section headings if TOC missed any
+    for sec_name, pattern in SECTION_PATTERNS.items():
+        if sec_name in detected:
+            continue
+        for page_idx in range(2, total_pages):
+            lines = doc[page_idx].get_text("text").splitlines()[:15]
+            header_block = " ".join(" ".join(lines).split())
+            if pattern.search(header_block):
+                detected[sec_name] = page_idx + 1
+                break
+
+    return detected
+
+
+def build_sliced_context(doc: fitz.Document, max_chars: int = 115_000) -> str:
+    """Assemble targeted page excerpts tagged with explicit [PAGE N] markers."""
+    total_pages = len(doc)
+    detected = detect_section_pages(doc)
+    print(f"Detected section start pages: {detected}")
+
+    pages_to_include: set[int] = set()
+    # Always include cover + summary pages (1..4)
+    for p in range(1, min(total_pages + 1, 5)):
+        pages_to_include.add(p)
+
+    for sec_name, window in SECTION_WINDOW_PAGES.items():
+        start_pg = detected.get(sec_name)
+        if not start_pg:
+            print(f"Warning: Could not locate section {sec_name}")
+            continue
+        for p in range(start_pg, min(total_pages + 1, start_pg + window)):
+            pages_to_include.add(p)
+
+    # If very few pages were matched (short document), include all pages up to 25
+    if len(pages_to_include) <= 4 and total_pages > 4:
+        for p in range(1, min(total_pages + 1, 25)):
+            pages_to_include.add(p)
+
+    ordered_pages = sorted(pages_to_include)
+    chunks: list[str] = []
+    used_chars = 0
+    included_count = 0
+
+    for pg in ordered_pages:
+        raw_text = doc[pg - 1].get_text("text").strip()
+        if not raw_text:
+            continue
+        block = f"\n--- [PAGE {pg}] ---\n{raw_text}\n"
+        if used_chars + len(block) > max_chars:
+            break
+        chunks.append(block)
+        used_chars += len(block)
+        included_count += 1
+
+    est_tokens = used_chars // 4
+    print(f"Sliced {included_count}/{total_pages} pages (~{est_tokens:,} estimated tokens)")
+    return "".join(chunks)
+
+
+def _strip_json_fences(raw: str) -> str:
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
+
+def _get_models_list() -> list[str]:
+    env_models = os.getenv("OPENROUTER_MODELS", "").strip()
+    if env_models:
+        return [m.strip() for m in env_models.split(",") if m.strip()]
+    return DEFAULT_FREE_MODELS
+
+
+def extract_drhp_report(
+    pdf_path: str | Path,
+    slug: str,
+    filing_type: str = "DRHP",
+    board: str = "Mainboard",
+    company_name: str | None = None,
+) -> DRHPReport:
+    """Slice key sections from a SEBI DRHP/RHP PDF and extract structured JSON via OpenRouter."""
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENROUTER_API_KEY is missing in your .env file.")
+        raise RuntimeError("OPENROUTER_API_KEY environment variable is not set.")
 
-    sliced_text = slice_drhp(pdf_path)
+    pdf_path = Path(pdf_path)
+    doc = fitz.open(pdf_path)
+    print(f"Opened {pdf_path} ({len(doc)} pages)")
+    context_text = build_sliced_context(doc)
+    doc.close()
 
-    client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=api_key,
+    schema_json = json.dumps(DRHPReport.model_json_schema(), indent=2)
+    system_prompt = (
+        "You are a precision Indian SEBI IPO filing parser. Extract strictly factual data "
+        "from the provided DRHP/RHP page excerpts into valid JSON matching the target schema. "
+        "Never guess or invent numbers—use null when a metric is not disclosed. "
+        "Convert all monetary values into INR Crores (note: 10 million = 1 Crore; 1,000 lakhs = 10 Crores). "
+        "Cite exact integer PDF page numbers from the [PAGE N] markers."
     )
 
-    user_prompt = (
-        f"Target URL slug: '{slug}'.\n"
-        "Extract the structured DRHP report from the following sliced SEBI filing:\n\n"
-        f"{sliced_text}"
-    )
+    user_prompt = f"""Extract the IPO filing report for slug `{slug}` (filing_type: `{filing_type}`, board: `{board}`).
+
+Extraction Rules:
+1. `company_name`: Full legal company name from the cover page{f' (hint: {company_name})' if company_name else ''}.
+2. `issue_structure`:
+   - `fresh_issue_cr` and `ofs_cr` in INR Crores (convert from ₹ million by dividing by 10).
+   - `ofs_shares`: Integer number of OFS shares if disclosed.
+   - `ofs_percentage`: Percentage of total offer that is OFS (`round(ofs_cr / (fresh_issue_cr + ofs_cr) * 100, 1)` when both are known).
+   - `objects_summary`: 3-6 concise bullet points of Fresh Issue objects.
+3. `financials`: Restated consolidated financials for each fiscal year disclosed (e.g., FY23, FY24, FY25, 9MFY26) with `revenue_cr`, `pat_cr`, `total_debt_cr`, and `source_page`.
+4. `litigation`: Total cases involving Company, Promoters, Subsidiaries, and `total_amount_involved_cr` in INR Crores.
+5. `valuation`: Extract strictly from the "Basis for Issue Price" / "Basis for Offer Price" section:
+   - `issue_pe_upper`: P/E ratio at the upper price band (null if loss-making or not yet priced).
+   - `peer_avg_pe`, `peer_min_pe`, `peer_max_pe`: Listed industry peer P/E multiples from the peer comparison table.
+   - `ronw_pct`: Return on Net Worth (%) for the latest full fiscal year.
+   - `nav_per_share`: Net Asset Value per share (₹) for the latest fiscal year.
+   - `source_page`: PDF page number where the valuation table appears.
+6. `top_risk_factors`: Extract 6 to 10 material business/operational/regulatory risks from the Risk Factors chapter (skip generic cover-page disclaimers). Keep each `detail` strictly under 400 characters.
+
+Target JSON Schema:
+{schema_json}
+
+Return ONLY raw JSON (no markdown fences, no commentary).
+
+Filing Excerpts:
+{context_text}
+"""
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": "[https://drhp-lens.arunkhanchandani05.workers.dev](https://drhp-lens.arunkhanchandani05.workers.dev)",
+        "X-Title": "DRHP Lens",
+    }
 
     last_error = None
-    for model_id in FREE_MODELS:
-        print(f"\nTrying model: {model_id} ...")
+    for model in _get_models_list():
+        print(f"\nTrying model: {model} ...")
         try:
-            response = client.chat.completions.create(
-                model=model_id,
-                temperature=0.0,  # Deterministic extraction
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-                extra_headers={
-                    "HTTP-Referer": "https://github.com/drhp-lens",
-                    "X-Title": "drhp-lens",
+            resp = httpx.post(
+                OPENROUTER_URL,
+                headers=headers,
+                json={
+                    "model": model,
+                    "temperature": 0.1,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
                 },
+                timeout=120,
             )
+            if resp.status_code != 200:
+                print(f"HTTP {resp.status_code} on {model}: {resp.text[:250]}")
+                continue
 
-            raw_content = response.choices[0].message.content or ""
-            cleaned_json = clean_json_response(raw_content)
+            data = resp.json()
+            raw_content = data["choices"][0]["message"]["content"]
+            parsed = json.loads(_strip_json_fences(raw_content))
 
-            # Pydantic compliance & schema gate
-            report = DRHPReport.model_validate_json(cleaned_json)
-            report.extracted_at = datetime.now(timezone.utc).isoformat()
-            print(f"Success with {model_id}! Passed Pydantic validation.")
+            # Enforce authoritative metadata fields
+            parsed["slug"] = slug
+            parsed["filing_type"] = filing_type
+            parsed["board"] = board
+            parsed["extracted_at"] = datetime.now(timezone.utc).isoformat()
+
+            report = DRHPReport.model_validate(parsed)
+            print(f"Success with {model}! Passed Pydantic validation.")
             return report
 
-        except (RateLimitError, APIError) as e:
-            print(f"API error on {model_id}: {e}. Falling back to next model...")
-            last_error = e
-        except ValidationError as e:
-            print(f"Pydantic validation failed on {model_id}:\n{e}\nFalling back...")
-            last_error = e
-        except Exception as e:
-            print(f"Unexpected error on {model_id}: {e}. Falling back...")
-            last_error = e
+        except ValidationError as ve:
+            last_error = ve
+            print(f"Pydantic validation failed on {model}:\n{ve}\nFalling back...")
+        except Exception as exc:
+            last_error = exc
+            print(f"Extraction error on {model}: {exc}\nFalling back...")
 
-    raise RuntimeError(f"All free models failed. Last error: {last_error}")
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print('Usage: python -m pipeline.extractor "<path_to_pdf>" <slug>')
-        print('Example: python -m pipeline.extractor "raw_pdfs/Acko drhp.pdf" acko-tech')
-        sys.exit(1)
-
-    pdf_file = sys.argv[1]
-    ipo_slug = sys.argv[2]
-
-    report = extract_drhp_report(pdf_file, ipo_slug)
-
-    out_file = Path("data") / f"{ipo_slug}.json"
-    out_file.write_text(report.model_dump_json(indent=2), encoding="utf-8")
-    print(f"\nSaved validated report to {out_file}")
+    raise RuntimeError(f"All OpenRouter models failed for {slug}. Last error: {last_error}")

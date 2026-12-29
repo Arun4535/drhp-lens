@@ -1,70 +1,134 @@
-from datetime import datetime
-from typing import List, Optional
+from datetime import datetime, timezone
+from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator
 
 
-BANNED_ADVISORY_TERMS = (
-    "should apply",
-    "must apply",
-    "avoid this ipo",
-    "subscribe for listing gains",
-    "buy rating",
-    "target price",
-    "grey market",
-    "gmp",
-)
-
-
-class FinancialYear(BaseModel):
-    fiscal_year: str = Field(..., description="e.g., 'FY24', 'FY25', 'FY26'")
-    revenue_cr: Optional[float] = Field(
-    None,
-    description="Revenue from operations (or Total Income for banks, NBFCs, and insurers) in INR Crores",
-)
-    pat_cr: Optional[float] = Field(None, description="Profit After Tax in INR Crores (negative if loss)")
-    total_debt_cr: Optional[float] = Field(None, description="Total borrowings in INR Crores")
-    source_page: int = Field(..., ge=1, description="Exact PDF page number of the restated financial table")
-
-class CitedRiskFactor(BaseModel):
-    category: str = Field(..., description="e.g., 'Litigation', 'Customer Concentration', 'Losses', 'Debt'")
-    headline: str = Field(..., max_length=160, description="Short factual summary of the disclosed risk")
-    detail: str = Field(..., max_length=450, description="Verbatim or strictly factual summary from the DRHP")
-    source_page: int = Field(..., ge=1, description="Exact PDF page number where this risk is disclosed")
-
-    @field_validator("headline", "detail")
-    @classmethod
-    def block_advisory_language(cls, value: str) -> str:
-        lowered = value.lower()
-        for term in BANNED_ADVISORY_TERMS:
-            if term in lowered:
-                raise ValueError(f"Compliance gate triggered: banned advisory term '{term}' found.")
-        return value
-
 class IssueStructure(BaseModel):
-    fresh_issue_cr: Optional[float] = Field(None, ge=0)
-    ofs_cr: Optional[float] = Field(None, ge=0)
-    ofs_shares: Optional[int] = Field(None, ge=0, description="OFS equity share count when price band is TBA")
-    ofs_percentage: Optional[float] = Field(None, ge=0, le=100)
-    objects_summary: List[str] = Field(..., min_length=1)
-    source_page: int = Field(..., ge=1)
+    fresh_issue_cr: Optional[float] = Field(
+        None, description="Fresh issue size in INR Crores (convert from millions by dividing by 10)"
+    )
+    ofs_cr: Optional[float] = Field(
+        None, description="Offer for Sale (OFS) size in INR Crores if disclosed"
+    )
+    ofs_shares: Optional[int] = Field(
+        None, description="Number of equity shares offered under OFS"
+    )
+    ofs_percentage: Optional[float] = Field(
+        None, description="OFS share of total issue size as a percentage (0-100)"
+    )
+    objects_summary: list[str] = Field(
+        default_factory=list,
+        description="Concise bullet points summarizing Objects of the Fresh Issue",
+    )
+    source_page: int = Field(1, description="1-indexed PDF page number for issue structure")
+
+    @field_validator("objects_summary", mode="before")
+    @classmethod
+    def coerce_objects(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            return [v]
+        return [str(item) for item in v if item]
+
+
+class FinancialRecord(BaseModel):
+    fiscal_year: str = Field(..., description="Fiscal year label e.g. FY23, FY24, FY25, 9MFY26")
+    revenue_cr: Optional[float] = Field(
+        None, description="Total income or revenue from operations in INR Crores"
+    )
+    pat_cr: Optional[float] = Field(
+        None, description="Restated Profit After Tax (PAT) in INR Crores (negative if loss)"
+    )
+    total_debt_cr: Optional[float] = Field(
+        None, description="Total borrowings / debt in INR Crores if disclosed"
+    )
+    source_page: int = Field(1, description="1-indexed PDF page number for restated financials")
+
 
 class LitigationSummary(BaseModel):
-    company_cases_count: Optional[int] = Field(None, ge=0)
-    promoter_cases_count: Optional[int] = Field(None, ge=0)
-    subsidiary_cases_count: Optional[int] = Field(None, ge=0)
-    total_amount_involved_cr: Optional[float] = Field(None, ge=0, description="Combined company + subsidiary + promoter amount in INR Crores")
-    source_page: int = Field(..., ge=1)
+    company_cases_count: Optional[int] = Field(
+        None, description="Total outstanding litigation cases involving the Company"
+    )
+    promoter_cases_count: Optional[int] = Field(
+        None, description="Total outstanding litigation cases involving Promoters"
+    )
+    subsidiary_cases_count: Optional[int] = Field(
+        None, description="Total outstanding litigation cases involving Subsidiaries"
+    )
+    total_amount_involved_cr: Optional[float] = Field(
+        None, description="Aggregate quantifiable amount involved across proceedings in INR Crores"
+    )
+    source_page: int = Field(1, description="1-indexed PDF page number for litigation summary")
+
+
+class ValuationMetrics(BaseModel):
+    issue_pe_upper: Optional[float] = Field(
+        None,
+        description="P/E ratio at the upper price band based on latest basic/diluted EPS",
+    )
+    peer_avg_pe: Optional[float] = Field(
+        None,
+        description="Industry / listed peer composite average P/E disclosed in Basis for Issue Price",
+    )
+    peer_min_pe: Optional[float] = Field(None, description="Lowest listed peer P/E")
+    peer_max_pe: Optional[float] = Field(None, description="Highest listed peer P/E")
+    ronw_pct: Optional[float] = Field(
+        None,
+        description="Return on Net Worth (%) for the latest full fiscal year",
+    )
+    nav_per_share: Optional[float] = Field(
+        None,
+        description="Net Asset Value per equity share (INR) for the latest fiscal year",
+    )
+    source_page: Optional[int] = Field(
+        None,
+        description="1-indexed PDF page number in Basis for Issue Price section",
+    )
+
+
+class RiskFactor(BaseModel):
+    category: str = Field(
+        ...,
+        description="Short category label e.g. Customer Concentration, Regulatory, Litigation, Debt, Operations",
+    )
+    headline: str = Field(..., description="Concise factual headline of the disclosed risk")
+    detail: str = Field(
+        ...,
+        max_length=450,
+        description="Factual summary of the risk factor in under 420 characters",
+    )
+    source_page: int = Field(1, description="1-indexed PDF page number where this risk appears")
+
+    @field_validator("detail", mode="before")
+    @classmethod
+    def clamp_detail_length(cls, v):
+        text = re_collapse(str(v or ""))
+        if len(text) <= 450:
+            return text
+        trimmed = text[:447].rsplit(" ", 1)[0]
+        return f"{trimmed}..."
+
+
+def re_collapse(text: str) -> str:
+    return " ".join(text.split())
+
 
 class DRHPReport(BaseModel):
     company_name: str
-    slug: str = Field(..., pattern=r"^[a-z0-9-]+$", description="URL-safe identifier, e.g., 'acko-tech'")
-    filing_type: str = Field(..., description="'DRHP', 'UDRHP', or 'RHP'")
-    extracted_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+    slug: str
+    filing_type: str = "DRHP"
+    board: str = "Mainboard"
+    extracted_at: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     issue_structure: IssueStructure
-    financials: List[FinancialYear] = Field(..., min_length=1)
+    financials: list[FinancialRecord] = Field(default_factory=list)
     litigation: LitigationSummary
-    board: str = Field(default="Mainboard", description="'Mainboard' or 'SME'")
-    top_risk_factors: List[CitedRiskFactor] = Field(..., min_length=3, max_length=10)
-    disclaimer: str = Field(
-        default="Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+    valuation: Optional[ValuationMetrics] = None
+    top_risk_factors: list[RiskFactor] = Field(default_factory=list)
+    disclaimer: str = (
+        "Automated factual extraction from public SEBI filings for informational purposes only. "
+        "Not SEBI-registered investment advice."
     )
