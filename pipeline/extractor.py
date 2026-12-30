@@ -64,15 +64,14 @@ SECTION_PATTERNS = {
     ),
 }
 
-# Wide enough to reach summary tables that sit 3-7 pages after each chapter's title page
 SECTION_WINDOW_PAGES = {
-    "THE_OFFER": 9,              # Covers The Offer + Summary of Financial Information right after it
-    "SUMMARY_FINANCIALS": 6,
-    "OBJECTS_OF_OFFER": 7,
-    "BASIS_FOR_ISSUE_PRICE": 8,  # Reaches RoNW, NAV, and Listed Peer P/E comparison tables
-    "RISK_FACTORS": 6,
-    "RESTATED_FINANCIALS": 8,    # Skips 4-5 pages of Auditor's Report to reach Balance Sheet & P&L
-    "LITIGATION": 7,             # Reaches Summary of Outstanding Litigation counts & amounts table
+    "THE_OFFER": 7,
+    "SUMMARY_FINANCIALS": 5,
+    "OBJECTS_OF_OFFER": 6,
+    "BASIS_FOR_ISSUE_PRICE": 7,
+    "RISK_FACTORS": 5,
+    "RESTATED_FINANCIALS": 8,
+    "LITIGATION": 6,
 }
 
 COMPACT_OUTPUT_TEMPLATE = """{
@@ -167,46 +166,55 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
 
 
 def build_sliced_context(doc: fitz.Document, max_chars: int = 92_000) -> str:
-    """Assemble targeted page excerpts tagged with explicit [PAGE N] markers."""
+    """
+    Interleave pages across all detected chapters so late sections (Restated Financials,
+    Litigation) are never starved by early chapters, then emit selected pages in ascending order.
+    """
     total_pages = len(doc)
     detected = detect_section_pages(doc)
     print(f"Detected section start pages: {detected}")
 
-    pages_to_include: set[int] = set()
-    for p in range(1, min(total_pages + 1, 4)):
-        pages_to_include.add(p)
-
+    section_buckets: list[list[int]] = [[p for p in range(1, min(total_pages + 1, 4))]]
     for sec_name, window in SECTION_WINDOW_PAGES.items():
         start_pg = detected.get(sec_name)
         if not start_pg:
             print(f"Warning: Could not locate section {sec_name}")
             continue
-        for p in range(start_pg, min(total_pages + 1, start_pg + window)):
-            pages_to_include.add(p)
+        section_buckets.append(
+            [p for p in range(start_pg, min(total_pages + 1, start_pg + window))]
+        )
 
-    if len(pages_to_include) <= 3 and total_pages > 3:
-        for p in range(1, min(total_pages + 1, 20)):
-            pages_to_include.add(p)
+    if len(section_buckets) == 1 and total_pages > 3:
+        section_buckets.append([p for p in range(4, min(total_pages + 1, 20))])
 
-    ordered_pages = sorted(pages_to_include)
-    chunks: list[str] = []
+    interleaved_pages: list[int] = []
+    seen_pages: set[int] = set()
+    max_bucket_len = max((len(b) for b in section_buckets), default=0)
+    for offset in range(max_bucket_len):
+        for bucket in section_buckets:
+            if offset < len(bucket):
+                pg = bucket[offset]
+                if pg not in seen_pages:
+                    seen_pages.add(pg)
+                    interleaved_pages.append(pg)
+
+    selected_blocks: list[tuple[int, str]] = []
     used_chars = 0
-    included_count = 0
 
-    for pg in ordered_pages:
+    for pg in interleaved_pages:
         raw_text = doc[pg - 1].get_text("text").strip()
         if not raw_text:
             continue
         block = f"\n--- [PAGE {pg}] ---\n{raw_text}\n"
         if used_chars + len(block) > max_chars:
-            break
-        chunks.append(block)
+            continue
+        selected_blocks.append((pg, block))
         used_chars += len(block)
-        included_count += 1
 
+    selected_blocks.sort(key=lambda item: item[0])
     est_tokens = used_chars // 4
-    print(f"Sliced {included_count}/{total_pages} pages (~{est_tokens:,} estimated tokens)")
-    return "".join(chunks)
+    print(f"Sliced {len(selected_blocks)}/{total_pages} pages (~{est_tokens:,} estimated tokens)")
+    return "".join(block for _, block in selected_blocks)
 
 
 def _strip_json_fences(raw: str) -> str:
@@ -262,9 +270,9 @@ def _enrich_with_upper_price(parsed: dict, upper_price: float | None) -> dict:
         if issue.get("ofs_cr") is None and ofs_shares and upper_price:
             issue["ofs_cr"] = round((float(ofs_shares) * float(upper_price)) / 1e7, 2)
 
-        fresh_cr = issue.get("fresh_issue_cr")
+        fresh_cr = issue.get("fresh_issue_cr") or 0.0
         ofs_cr = issue.get("ofs_cr")
-        if issue.get("ofs_percentage") is None and fresh_cr and ofs_cr:
+        if issue.get("ofs_percentage") is None and ofs_cr is not None:
             total_cr = float(fresh_cr) + float(ofs_cr)
             if total_cr > 0:
                 issue["ofs_percentage"] = round((float(ofs_cr) / total_cr) * 100, 1)
@@ -314,7 +322,7 @@ def extract_drhp_report(
 
 Rules:
 1. `company_name`: Full legal company name from the cover page{f' (hint: {company_name})' if company_name else ''}.
-2. `issue_structure`: `fresh_issue_cr` and `ofs_cr` in INR Crores (divide ₹ million by 10); integer `ofs_shares`; `ofs_percentage` = `round(ofs_cr / (fresh_issue_cr + ofs_cr) * 100, 1)` when both are known; `objects_summary` (3-6 concise bullets from Objects of the Offer); `source_page` (integer).
+2. `issue_structure`: `fresh_issue_cr` and `ofs_cr` in INR Crores (divide ₹ million by 10); integer `ofs_shares`; `ofs_percentage` = `round(ofs_cr / ((fresh_issue_cr or 0) + ofs_cr) * 100, 1)` when `ofs_cr` is known; `objects_summary` (3-6 concise bullets from Objects of the Offer, or `["100% Offer for Sale (Company receives no proceeds)"]` if pure OFS); `source_page` (integer).
 3. `financials`: Restated consolidated figures for each full fiscal year disclosed (e.g. FY24, FY25, FY26) with `revenue_cr`, `pat_cr`, `total_debt_cr` (total borrowings), and `source_page` (integer).
 4. `litigation`: From Outstanding Litigation summary table: `company_cases_count`, `promoter_cases_count`, `subsidiary_cases_count`, `total_amount_involved_cr` in INR Crores, and `source_page` (integer).
 5. `valuation`: From "Basis for Issue Price" / "Basis for Offer Price": `issue_pe_upper` (at upper price band), `peer_avg_pe` (industry composite or average of listed peers), `peer_min_pe`, `peer_max_pe`, `ronw_pct` (Return on Net Worth % for latest full FY), `nav_per_share` (₹), and `source_page` (integer).

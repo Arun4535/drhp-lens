@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from curl_cffi import requests
 
-NSE_BASE = "https://www.nseindia.com"
+NSE_BASE = "[https://www.nseindia.com](https://www.nseindia.com)"
 
 NSE_HEADERS = {
     "User-Agent": (
@@ -16,7 +16,7 @@ NSE_HEADERS = {
     ),
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo",
+    "Referer": "[https://www.nseindia.com/market-data/all-upcoming-issues-ipo](https://www.nseindia.com/market-data/all-upcoming-issues-ipo)",
 }
 
 EXCLUDE_KEYWORDS = (
@@ -39,7 +39,7 @@ def make_slug(name: str) -> str:
 
 
 def to_float(val) -> float | None:
-    if val is None:
+    if val is None or isinstance(val, bool):
         return None
     if isinstance(val, (int, float)):
         return float(val)
@@ -66,7 +66,6 @@ def is_valid_date(val) -> bool:
 
 
 def is_excluded_instrument(name: str, series: str = "", symbol: str = "") -> bool:
-    # Skip NCDs / bonds whose NSE symbol starts with a coupon digit (e.g. 9AEL29)
     if symbol and re.match(r"^\d", symbol.strip()):
         return True
     combined = f"{name} {series} {symbol}".lower()
@@ -83,34 +82,37 @@ def detect_board(row: dict) -> str:
     return "Mainboard"
 
 
-def _find_lot_recursive(obj) -> int | None:
+def _search_keys_recursive(obj, keys: tuple[str, ...]) -> list[int]:
+    matches: list[int] = []
     if isinstance(obj, dict):
-        for k in (
-            "lotSize",
-            "minBidQuantity",
-            "minimumOrderQuantity",
-            "minOrderQuantity",
-            "marketLot",
-            "bidLot",
-            "minBidQty",
-        ):
+        for k in keys:
             val = obj.get(k)
-            if val not in (None, "", "-", 0, "0"):
-                try:
-                    parsed = int(float(str(val).replace(",", "")))
+            if isinstance(val, (int, float, str)) and not isinstance(val, bool) and val not in ("", "-", 0, "0"):
+                m = re.search(r"\d+", str(val).replace(",", ""))
+                if m:
+                    parsed = int(m.group(0))
                     if parsed > 0:
-                        return parsed
-                except ValueError:
-                    pass
+                        matches.append(parsed)
         for v in obj.values():
-            found = _find_lot_recursive(v)
-            if found:
-                return found
+            matches.extend(_search_keys_recursive(v, keys))
     elif isinstance(obj, list):
         for item in obj:
-            found = _find_lot_recursive(item)
-            if found:
-                return found
+            matches.extend(_search_keys_recursive(item, keys))
+    return matches
+
+
+def _find_lot_recursive(obj) -> int | None:
+    """Prefer explicit lot-size keys across the payload before order-quantity keys, avoiding false '1' matches."""
+    primary_keys = ("lotSize", "marketLot", "bidLot", "lot_size")
+    secondary_keys = ("minBidQuantity", "minimumOrderQuantity", "minOrderQuantity", "minBidQty")
+
+    for key_group in (primary_keys, secondary_keys):
+        vals = _search_keys_recursive(obj, key_group)
+        larger = [v for v in vals if v > 1]
+        if larger:
+            return larger[0]
+        if vals:
+            return vals[0]
     return None
 
 
@@ -193,7 +195,7 @@ def fetch_ipo_detail_and_subscription(
     except Exception:
         pass
 
-    if not any(v is not None for v in sub.values()):
+    if not any(v is not None for v in sub.values()) or lot_size is None:
         cat_url = f"{NSE_BASE}/api/ipo-active-category?symbol={quote(symbol)}"
         try:
             resp = session.get(cat_url, timeout=15)
@@ -231,13 +233,13 @@ def fetch_ipo_detail_and_subscription(
 
 def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
     """
-    1. Try Yahoo Finance (<SYMBOL>.NS, then <SYMBOL>.BO).
+    1. Try Yahoo Finance (<SYMBOL>.NS, <SYMBOL>-SM.NS for NSE Emerge SME, then <SYMBOL>.BO).
     2. Fall back to NSE /api/quote-equity and NextApi GetQuoteApi (captures NSE Emerge SM series).
     """
     clean_sym = symbol.strip().upper()
-    for suffix in (".NS", ".BO"):
+    for suffix, inferred_board in ((".NS", None), ("-SM.NS", "SME"), (".BO", None)):
         ticker = f"{clean_sym}{suffix}"
-        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(ticker)}?interval=1d&range=5d"
+        url = f"[https://query1.finance.yahoo.com/v8/finance/chart/](https://query1.finance.yahoo.com/v8/finance/chart/){quote(ticker)}?interval=1d&range=5d"
         try:
             resp = session.get(url, timeout=12)
             if resp.status_code != 200:
@@ -254,14 +256,13 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
                     "price": round(price, 2),
                     "company_name": long_name,
                     "ticker": ticker,
-                    "board": None,
+                    "board": inferred_board,
                 }
         except Exception:
             continue
 
     eq_referer = {"Referer": f"{NSE_BASE}/get-quotes/equity?symbol={quote(clean_sym)}"}
 
-    # NSE Equity / Emerge SME Quote Fallback #1
     nse_quote_url = f"{NSE_BASE}/api/quote-equity?symbol={quote(clean_sym)}"
     try:
         resp = session.get(nse_quote_url, headers=eq_referer, timeout=12)
@@ -277,13 +278,12 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
                 return {
                     "price": round(price, 2),
                     "company_name": info.get("companyName"),
-                    "ticker": f"{clean_sym}.NS",
+                    "ticker": f"{clean_sym}-SM.NS" if board == "SME" else f"{clean_sym}.NS",
                     "board": board,
                 }
     except Exception:
         pass
 
-    # NSE Emerge SME Quote Fallback #2 (NextApi GetQuoteApi)
     sme_next_url = (
         f"{NSE_BASE}/api/NextApi/apiClient/GetQuoteApi"
         f"?functionName=getSymbolData&marketType=N&series=SM&symbol={quote(clean_sym)}"
@@ -305,7 +305,7 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
                     return {
                         "price": round(price, 2),
                         "company_name": meta_info.get("companyName"),
-                        "ticker": f"{clean_sym}.NS",
+                        "ticker": f"{clean_sym}-SM.NS",
                         "board": "SME",
                     }
     except Exception:
@@ -383,7 +383,7 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
         quote_info = fetch_quote_details(session, symbol)
         if quote_info.get("board"):
             board = quote_info["board"]
-        time.sleep(0.15)
+        time.sleep(0.2)
 
     company_name = raw_name or quote_info["company_name"] or symbol
     slug = make_slug(company_name)

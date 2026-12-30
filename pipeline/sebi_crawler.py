@@ -35,6 +35,16 @@ def _load_dotenv() -> None:
 
 _load_dotenv()
 
+
+def _sanitize_url(raw: str) -> str:
+    """Strip whitespace and unwrap accidental Markdown [label](url) formatting."""
+    val = str(raw or "").strip()
+    md_match = re.match(r"^\[[^\]]*\]\((https?://[^)\s]+)\)$", val)
+    if md_match:
+        return md_match.group(1)
+    return val
+
+
 SEBI_LISTING_META = {
     "RHP": {
         "smid": "11",
@@ -44,6 +54,10 @@ SEBI_LISTING_META = {
         "smid": "10",
         "url": "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=3&ssid=15&smid=10",
     },
+}
+
+DIRECT_RHP_FALLBACKS = {
+    "transline-technologies": "https://translineindia.com/documents/ipo-documents/rhp.pdf",
 }
 
 SEBI_HEADERS = {
@@ -245,7 +259,7 @@ def fetch_sebi_candidates(
         for filing_type, meta in SEBI_LISTING_META.items():
             if waf_blocked:
                 break
-            base_url = str(meta.get("url") or "").strip()
+            base_url = _sanitize_url(meta.get("url") or "")
             if not base_url.startswith(("http://", "https://")):
                 print(f"[SEBI Warning] Invalid listing URL for {filing_type}: {base_url!r}")
                 continue
@@ -297,45 +311,65 @@ def fetch_sebi_candidates(
             if not c.get("is_abridged") and match_active_target(c["slug"], active_targets)
         }
         missing_mainboard = [
-            t
+            (slug, t)
             for slug, t in active_targets.items()
             if slug not in full_matched_slugs and t.get("board") == "Mainboard"
         ]
 
-        for target in missing_mainboard:
-            if waf_blocked:
-                break
-            query_text = clean_search_term(target["company_name"])
-            for filing_type, meta in SEBI_LISTING_META.items():
-                if waf_blocked:
-                    break
-                base_url = str(meta.get("url") or "").strip()
-                if not base_url.startswith(("http://", "https://")):
-                    continue
-                try:
-                    resp = client.post(
-                        base_url,
-                        headers={"Referer": base_url, "Origin": "https://www.sebi.gov.in"},
-                        data={
-                            "sText": query_text,
-                            "doListing": "yes",
-                            "sid": "3",
-                            "ssid": "15",
-                            "smid": meta["smid"],
-                        },
-                    )
-                    if resp.status_code in (403, 530):
-                        print(f"[SEBI Warning] WAF blocked ({resp.status_code}); stopping further SEBI searches.")
-                        waf_blocked = True
+        for slug, target in missing_mainboard:
+            if not waf_blocked:
+                query_text = clean_search_term(target["company_name"])
+                for filing_type, meta in SEBI_LISTING_META.items():
+                    if waf_blocked:
                         break
-                    resp.raise_for_status()
-                    for row in parse_sebi_table(resp.text, base_url, filing_type):
-                        if row["detail_url"] not in seen_urls:
-                            seen_urls.add(row["detail_url"])
-                            candidates.append(row)
-                except Exception as e:
-                    print(f"[SEBI Warning] Search '{query_text}' ({filing_type}) failed: {e}")
-                time.sleep(1.5)
+                    base_url = _sanitize_url(meta.get("url") or "")
+                    if not base_url.startswith(("http://", "https://")):
+                        continue
+                    try:
+                        resp = client.post(
+                            base_url,
+                            headers={"Referer": base_url, "Origin": "https://www.sebi.gov.in"},
+                            data={
+                                "sText": query_text,
+                                "doListing": "yes",
+                                "sid": "3",
+                                "ssid": "15",
+                                "smid": meta["smid"],
+                            },
+                        )
+                        if resp.status_code in (403, 530):
+                            print(f"[SEBI Warning] WAF blocked ({resp.status_code}); stopping further SEBI searches.")
+                            waf_blocked = True
+                            break
+                        resp.raise_for_status()
+                        for row in parse_sebi_table(resp.text, base_url, filing_type):
+                            if row["detail_url"] not in seen_urls:
+                                seen_urls.add(row["detail_url"])
+                                candidates.append(row)
+                    except Exception as e:
+                        print(f"[SEBI Warning] Search '{query_text}' ({filing_type}) failed: {e}")
+                    time.sleep(1.5)
+
+            still_matched = any(
+                match_active_target(c["slug"], {slug: target}) for c in candidates
+            )
+            if not still_matched and slug in DIRECT_RHP_FALLBACKS:
+                clean_fallback = _sanitize_url(DIRECT_RHP_FALLBACKS[slug])
+                direct_url = f"direct_pdf://{clean_fallback}"
+                if direct_url not in seen_urls:
+                    seen_urls.add(direct_url)
+                    candidates.append({
+                        "title": target["company_name"],
+                        "slug": slug,
+                        "filing_type": "RHP",
+                        "is_abridged": False,
+                        "filed_date": "",
+                        "filed_dt": datetime.now(timezone.utc),
+                        "detail_url": direct_url,
+                        "board": target["board"],
+                        "active_status": target["status"],
+                        "upper_price": target.get("upper_price"),
+                    })
 
     return candidates
 
@@ -390,6 +424,52 @@ def prioritize_filings(
     return sorted(flattened, key=lambda x: x["_sort_key"])
 
 
+def _download_with_resume(
+    client: httpx.Client,
+    pdf_url: str,
+    part_path: Path,
+    pdf_path: Path,
+    referer: str,
+    max_retries: int = 4,
+) -> Path:
+    pdf_url = _sanitize_url(pdf_url)
+    referer = _sanitize_url(referer)
+
+    if part_path.exists():
+        part_path.unlink()
+
+    for attempt in range(1, max_retries + 1):
+        existing_bytes = part_path.stat().st_size if part_path.exists() else 0
+        req_headers = {"Referer": referer}
+        if existing_bytes > 0:
+            req_headers["Range"] = f"bytes={existing_bytes}-"
+            print(f"    Resuming PDF download from {existing_bytes:,} bytes (attempt {attempt}/{max_retries})...")
+        else:
+            print(f"    Downloading PDF: {pdf_url}")
+
+        try:
+            with client.stream("GET", pdf_url, headers=req_headers) as pdf_resp:
+                if existing_bytes > 0 and pdf_resp.status_code == 200:
+                    existing_bytes = 0
+                pdf_resp.raise_for_status()
+
+                mode = "ab" if (existing_bytes > 0 and pdf_resp.status_code == 206) else "wb"
+                with part_path.open(mode) as f:
+                    for chunk in pdf_resp.iter_bytes(chunk_size=65536):
+                        f.write(chunk)
+
+            part_path.replace(pdf_path)
+            return pdf_path
+
+        except (httpx.RemoteProtocolError, httpx.ReadTimeout, httpx.ConnectError, httpx.TransportError) as err:
+            print(f"    [Download Interrupted] Attempt {attempt}/{max_retries} failed: {err}")
+            if attempt == max_retries:
+                raise
+            time.sleep(2.0 * attempt)
+
+    return pdf_path
+
+
 def resolve_and_download_pdf(
     detail_url: str,
     slug: str,
@@ -407,10 +487,6 @@ def resolve_and_download_pdf(
         print(f"    Using cached full PDF: {pdf_path}")
         return pdf_path
 
-    if not detail_url.startswith(("http://", "https://")):
-        print(f"    [Warning] Skipping invalid detail URL: {detail_url!r}")
-        return None
-
     timeout = httpx.Timeout(connect=25.0, read=120.0, write=30.0, pool=25.0)
     with httpx.Client(
         headers=SEBI_HEADERS,
@@ -418,7 +494,18 @@ def resolve_and_download_pdf(
         follow_redirects=True,
         trust_env=False,
     ) as client:
-        resp = client.get(detail_url)
+        if detail_url.startswith("direct_pdf://"):
+            direct_pdf_url = _sanitize_url(detail_url.removeprefix("direct_pdf://"))
+            return _download_with_resume(
+                client, direct_pdf_url, part_path, pdf_path, direct_pdf_url, max_retries
+            )
+
+        clean_detail_url = _sanitize_url(detail_url)
+        if not clean_detail_url.startswith(("http://", "https://")):
+            print(f"    [Warning] Skipping invalid detail URL: {clean_detail_url!r}")
+            return None
+
+        resp = client.get(clean_detail_url)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -428,10 +515,10 @@ def resolve_and_download_pdf(
             src = tag.get("src") or tag.get("href") or ""
             if ".pdf" not in src.lower():
                 continue
-            full_src = urljoin(detail_url, src)
+            full_src = urljoin(clean_detail_url, src)
             parsed = urlparse(full_src)
             file_param = parse_qs(parsed.query).get("file")
-            candidate_url = urljoin(detail_url, file_param[0]) if file_param else full_src
+            candidate_url = urljoin(clean_detail_url, file_param[0]) if file_param else full_src
             if candidate_url in seen_pdfs:
                 continue
             seen_pdfs.add(candidate_url)
@@ -446,7 +533,7 @@ def resolve_and_download_pdf(
             pdf_candidates.append((is_abridged, not is_attachdocs, candidate_url))
 
         if not pdf_candidates:
-            print(f"    [Warning] No PDF link found on {detail_url}")
+            print(f"    [Warning] No PDF link found on {clean_detail_url}")
             return None
 
         pdf_candidates.sort(key=lambda x: (x[0], x[1]))
@@ -454,39 +541,9 @@ def resolve_and_download_pdf(
             print(f"    PDF candidate {idx}: abridged={is_abr} -> {u}")
         pdf_url = pdf_candidates[0][2]
 
-        if part_path.exists():
-            part_path.unlink()
-
-        for attempt in range(1, max_retries + 1):
-            existing_bytes = part_path.stat().st_size if part_path.exists() else 0
-            req_headers = {"Referer": detail_url}
-            if existing_bytes > 0:
-                req_headers["Range"] = f"bytes={existing_bytes}-"
-                print(f"    Resuming PDF download from {existing_bytes:,} bytes (attempt {attempt}/{max_retries})...")
-            else:
-                print(f"    Downloading PDF: {pdf_url}")
-
-            try:
-                with client.stream("GET", pdf_url, headers=req_headers) as pdf_resp:
-                    if existing_bytes > 0 and pdf_resp.status_code == 200:
-                        existing_bytes = 0
-                    pdf_resp.raise_for_status()
-
-                    mode = "ab" if (existing_bytes > 0 and pdf_resp.status_code == 206) else "wb"
-                    with part_path.open(mode) as f:
-                        for chunk in pdf_resp.iter_bytes(chunk_size=65536):
-                            f.write(chunk)
-
-                part_path.replace(pdf_path)
-                return pdf_path
-
-            except (httpx.RemoteProtocolError, httpx.ReadTimeout, httpx.ConnectError, httpx.TransportError) as err:
-                print(f"    [Download Interrupted] Attempt {attempt}/{max_retries} failed: {err}")
-                if attempt == max_retries:
-                    raise
-                time.sleep(2.0 * attempt)
-
-    return None
+        return _download_with_resume(
+            client, pdf_url, part_path, pdf_path, clean_detail_url, max_retries
+        )
 
 
 def run_extractor(pdf_path: Path, item: dict) -> dict | None:
@@ -611,6 +668,11 @@ def main():
             continue
 
         page_count = get_pdf_page_count(pdf_path)
+        if page_count == 0:
+            print(f"    [Warning] Downloaded file for {slug} is not a valid PDF; skipping.")
+            pdf_path.unlink(missing_ok=True)
+            continue
+
         has_more_candidates = attempted_per_slug[slug] < slug_candidate_counts[slug]
         if page_count <= 20 and has_more_candidates:
             print(

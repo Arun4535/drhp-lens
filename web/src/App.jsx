@@ -18,7 +18,7 @@ for (const [path, mod] of Object.entries(allModules)) {
   }
 }
 
-rawReports.sort((a, b) => new Date(b.extracted_at) - new Date(a.extracted_at));
+rawReports.sort((a, b) => new Date(b.extracted_at || 0) - new Date(a.extracted_at || 0));
 
 const drhpReports = [];
 const seenCompanyKeys = new Set();
@@ -63,8 +63,9 @@ const computeOfsPct = (issue) => {
   if (issue.ofs_percentage !== null && issue.ofs_percentage !== undefined) {
     return Number(issue.ofs_percentage);
   }
-  if (issue.fresh_issue_cr && issue.ofs_cr) {
-    const total = issue.fresh_issue_cr + issue.ofs_cr;
+  const fresh = issue.fresh_issue_cr || 0;
+  if (issue.ofs_cr !== null && issue.ofs_cr !== undefined) {
+    const total = fresh + issue.ofs_cr;
     return total > 0 ? Math.round((issue.ofs_cr / total) * 1000) / 10 : null;
   }
   return null;
@@ -202,7 +203,7 @@ export default function App() {
       const latest = getLatestFinancial(r.financials);
       switch (key) {
         case 'fresh_issue':
-          return r.issue_structure.fresh_issue_cr ?? -Infinity;
+          return r.issue_structure?.fresh_issue_cr ?? r.issue_structure?.ofs_cr ?? -Infinity;
         case 'revenue':
           return latest?.revenue_cr ?? -Infinity;
         case 'pat':
@@ -210,9 +211,9 @@ export default function App() {
         case 'pe':
           return r.valuation?.issue_pe_upper ?? -Infinity;
         case 'litigation':
-          return r.litigation.total_amount_involved_cr ?? -Infinity;
+          return r.litigation?.total_amount_involved_cr ?? -Infinity;
         case 'risks':
-          return r.top_risk_factors.length;
+          return r.top_risk_factors?.length ?? 0;
         default:
           return 0;
       }
@@ -258,12 +259,14 @@ export default function App() {
     const sortedFinancials = sortFinancials(selectedReport.financials);
     const latestFin = sortedFinancials.at(-1);
     const val = selectedReport.valuation;
-    const ofsPct = computeOfsPct(selectedReport.issue_structure);
-    const categories = ['All', ...new Set(selectedReport.top_risk_factors.map((r) => r.category))];
+    const issue = selectedReport.issue_structure || {};
+    const ofsPct = computeOfsPct(issue);
+    const isPureOfs = (!issue.fresh_issue_cr || issue.fresh_issue_cr === 0) && Boolean(issue.ofs_cr);
+    const categories = ['All', ...new Set((selectedReport.top_risk_factors || []).map((r) => r.category))];
     const filteredRisks =
       riskFilter === 'All'
-        ? selectedReport.top_risk_factors
-        : selectedReport.top_risk_factors.filter((r) => r.category === riskFilter);
+        ? selectedReport.top_risk_factors || []
+        : (selectedReport.top_risk_factors || []).filter((r) => r.category === riskFilter);
 
     const peVsPeer =
       val?.issue_pe_upper && val?.peer_avg_pe
@@ -275,7 +278,7 @@ export default function App() {
         <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
           <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <BrandLogo />
+              <BrandLogo/>
               <button
                 onClick={() => {
                   setSelectedSlug(null);
@@ -325,31 +328,48 @@ export default function App() {
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
               <div className="flex justify-between items-center text-xs text-slate-400 mb-1">
                 <span>Issue Structure</span>
-                <span className="text-slate-500">Pg {selectedReport.issue_structure.source_page}</span>
+                <span className="text-slate-500">Pg {issue.source_page ?? 1}</span>
               </div>
-              <div className="text-xl font-bold text-white">
-                {formatCr(selectedReport.issue_structure.fresh_issue_cr)}{' '}
-                <span className="text-xs font-normal text-slate-400">Fresh</span>
-              </div>
-              <div className="text-xs text-slate-400 mt-1.5">
-                OFS:{' '}
-                {selectedReport.issue_structure.ofs_cr
-                  ? formatCr(selectedReport.issue_structure.ofs_cr)
-                  : selectedReport.issue_structure.ofs_shares
-                  ? `${(selectedReport.issue_structure.ofs_shares / 1e7).toFixed(2)} Cr Sh`
-                  : 'Nil / TBA'}
-                {ofsPct !== null && (
-                  <span
-                    className={`ml-1.5 px-1.5 py-0.5 rounded ${
-                      ofsPct >= 60
-                        ? 'bg-amber-500/15 text-amber-300'
-                        : 'bg-slate-800 text-slate-300'
-                    }`}
-                  >
-                    {ofsPct}% OFS
-                  </span>
-                )}
-              </div>
+              {isPureOfs ? (
+                <>
+                  <div className="text-xl font-bold text-white">
+                    {formatCr(issue.ofs_cr)}{' '}
+                    <span className="text-xs font-normal text-amber-300">Pure OFS</span>
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1.5">
+                    Fresh Issue: Nil ·{' '}
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                      100% OFS
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-xl font-bold text-white">
+                    {formatCr(issue.fresh_issue_cr)}{' '}
+                    <span className="text-xs font-normal text-slate-400">Fresh</span>
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1.5">
+                    OFS:{' '}
+                    {issue.ofs_cr
+                      ? formatCr(issue.ofs_cr)
+                      : issue.ofs_shares
+                      ? `${(issue.ofs_shares / 1e7).toFixed(2)} Cr Sh`
+                      : 'Nil / TBA'}
+                    {ofsPct !== null && (
+                      <span
+                        className={`ml-1.5 px-1.5 py-0.5 rounded ${
+                          ofsPct >= 60
+                            ? 'bg-amber-500/15 text-amber-300'
+                            : 'bg-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {ofsPct}% OFS
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
@@ -400,14 +420,16 @@ export default function App() {
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-5">
               <div className="flex justify-between items-center text-xs text-slate-400 mb-1">
                 <span>Disclosed Litigation</span>
-                <span className="text-slate-500">Pg {selectedReport.litigation.source_page}</span>
+                <span className="text-slate-500">
+                  Pg {selectedReport.litigation?.source_page ?? 1}
+                </span>
               </div>
               <div className="text-xl font-bold text-amber-400">
-                {formatCr(selectedReport.litigation.total_amount_involved_cr)}
+                {formatCr(selectedReport.litigation?.total_amount_involved_cr)}
               </div>
               <div className="text-xs text-slate-400 mt-1.5">
-                {selectedReport.litigation.company_cases_count ?? 0} Company ·{' '}
-                {selectedReport.litigation.subsidiary_cases_count ?? 0} Subsidiary cases
+                {selectedReport.litigation?.company_cases_count ?? 0} Company ·{' '}
+                {selectedReport.litigation?.subsidiary_cases_count ?? 0} Subsidiary cases
               </div>
             </div>
           </section>
@@ -452,12 +474,10 @@ export default function App() {
           <section className="bg-slate-900 border border-slate-800 rounded-xl p-5">
             <div className="flex justify-between items-center mb-3">
               <h2 className="font-semibold text-white">Objects of the Fresh Issue</h2>
-              <span className="text-xs text-slate-400">
-                Page {selectedReport.issue_structure.source_page}
-              </span>
+              <span className="text-xs text-slate-400">Page {issue.source_page ?? 1}</span>
             </div>
             <ul className="space-y-2 text-sm text-slate-300 list-disc list-inside">
-              {selectedReport.issue_structure.objects_summary.map((item, idx) => (
+              {(issue.objects_summary || []).map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
             </ul>
@@ -515,7 +535,7 @@ export default function App() {
       <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <BrandLogo />
+            <BrandLogo/>
             <span className="text-lg font-bold tracking-tight text-emerald-400">DRHP Lens</span>
             <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
               Mainboard &amp; SME IPO Terminal
@@ -869,6 +889,10 @@ export default function App() {
                       const latest = getLatestFinancial(r.financials);
                       const isLoss = (latest?.pat_cr ?? 0) < 0;
                       const ofsPct = computeOfsPct(r.issue_structure);
+                      const isPureOfs =
+                        (!r.issue_structure?.fresh_issue_cr ||
+                          r.issue_structure.fresh_issue_cr === 0) &&
+                        Boolean(r.issue_structure?.ofs_cr);
                       return (
                         <tr
                           key={r.slug}
@@ -892,7 +916,9 @@ export default function App() {
                             </div>
                           </td>
                           <td className="px-4 py-4 font-medium text-slate-200">
-                            {formatCr(r.issue_structure.fresh_issue_cr)}
+                            {isPureOfs
+                              ? `${formatCr(r.issue_structure.ofs_cr)} (OFS)`
+                              : formatCr(r.issue_structure?.fresh_issue_cr)}
                           </td>
                           <td className="px-4 py-4 text-slate-200">
                             <div>{formatCr(latest?.revenue_cr)}</div>
@@ -917,15 +943,15 @@ export default function App() {
                             )}
                           </td>
                           <td className="px-4 py-4 font-medium text-amber-400">
-                            <div>{formatCr(r.litigation.total_amount_involved_cr)}</div>
+                            <div>{formatCr(r.litigation?.total_amount_involved_cr)}</div>
                             <div className="text-[11px] font-normal text-slate-500">
-                              {(r.litigation.company_cases_count ?? 0) +
-                                (r.litigation.subsidiary_cases_count ?? 0)}{' '}
+                              {(r.litigation?.company_cases_count ?? 0) +
+                                (r.litigation?.subsidiary_cases_count ?? 0)}{' '}
                               cases
                             </div>
                           </td>
                           <td className="px-4 py-4 text-slate-300">
-                            {r.top_risk_factors.length} cited
+                            {r.top_risk_factors?.length ?? 0} cited
                           </td>
                           <td className="px-5 py-4 text-right">
                             <span className="text-xs font-medium text-emerald-400 hover:text-emerald-300">

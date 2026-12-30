@@ -1,20 +1,19 @@
 {
-  "company_name": "Shriram Food Industry Limited",
+  "company_name": "SHRIRAM FOOD INDUSTRY LIMITED",
   "slug": "shriram-food-industry",
   "filing_type": "RHP",
   "board": "Mainboard",
-  "extracted_at": "2026-12-30T05:47:43.348188+00:00",
+  "extracted_at": "2026-12-30T12:41:31.624403+00:00",
   "issue_structure": {
     "fresh_issue_cr": 120.84,
     "ofs_cr": 29.64,
     "ofs_shares": 5200000,
     "ofs_percentage": 19.7,
     "objects_summary": [
-      "Repayment and/or pre-payment, in full or part, of certain borrowings availed from banks or financial institutions (\u20b97,000.00 lakhs)",
-      "General corporate purposes (up to 25% of Gross Proceeds)",
-      "Company will not receive any proceeds from the Offer for Sale"
+      "Repayment and/or pre-payment, in full or part, of certain borrowings availed by the Company from banks or financial institutions",
+      "General corporate purposes"
     ],
-    "source_page": 1
+    "source_page": 117
   },
   "financials": [
     {
@@ -40,69 +39,57 @@
     }
   ],
   "litigation": {
-    "company_cases_count": null,
-    "promoter_cases_count": null,
-    "subsidiary_cases_count": null,
-    "total_amount_involved_cr": null,
-    "source_page": 1
+    "company_cases_count": 148,
+    "promoter_cases_count": 1,
+    "subsidiary_cases_count": 0,
+    "total_amount_involved_cr": 154.17,
+    "source_page": 370
   },
   "valuation": {
-    "issue_pe_upper": 14.8,
-    "peer_avg_pe": null,
-    "peer_min_pe": null,
-    "peer_max_pe": null,
-    "ronw_pct": null,
-    "nav_per_share": null,
-    "source_page": 126
+    "issue_pe_upper": 14.81,
+    "peer_avg_pe": 10.88,
+    "peer_min_pe": 9.51,
+    "peer_max_pe": 11.66,
+    "ronw_pct": 20.02,
+    "nav_per_share": 21.13,
+    "source_page": 128
   },
   "top_risk_factors": [
     {
       "category": "Export Dependence",
-      "headline": "Revenue dependent on rice exports and third-party processors",
-      "detail": "Business operations significantly depend on export sales of rice, majorly procuring processed rice from third-party processors. Any adverse developments in procurement, quality, international demand, or regulatory environment, including suspension of China registration in March 2026, may materially affect business and financial condition.",
+      "headline": "Revenue concentrated in rice export trading",
+      "detail": "Business depends significantly on export sales of rice, procuring processed rice from third-party processors and selling to international customers. Adverse developments in procurement, quality, international demand or export regulations, including suspension of China registration in March 2026, may materially affect operations.",
       "source_page": 31
     },
     {
-      "category": "Geographic Concentration",
-      "headline": "Concentration of exports in Singapore, China, Benin",
-      "detail": "Revenue from operations is concentrated in specific export geographies, particularly Singapore, China and Benin. Adverse regulatory, political or trade developments in these markets, including import quotas, tariffs, customs delays or suspension of China registration, could disrupt operations.",
-      "source_page": 33
-    },
-    {
-      "category": "Product Concentration",
-      "headline": "Dependence on Parboiled Rice and 100% Broken Rice",
-      "detail": "Parboiled Rice and 100% Broken Rice together contributed 72.99%, 80.99%, 73.21% and 88.35% of revenue from operations for Q1 FY27, FY26, FY25 and FY24. Downturn in demand, pricing, supply or regulatory environment for these categories may adversely affect business.",
-      "source_page": 35
-    },
-    {
-      "category": "Regulatory",
-      "headline": "Vulnerability to government export restrictions",
-      "detail": "Rice trading industry subject to significant regulatory oversight. Government actions such as export bans, duties, minimum export prices or volume restrictions may impact operations. In FY24, ban on white rice export and 20% duty on parboiled rice adversely impacted revenue and PAT.",
-      "source_page": 34
-    },
-    {
-      "category": "Raw Material",
-      "headline": "Paddy/raw rice price volatility and working capital intensity",
-      "detail": "Manufacturing operations depend on availability and pricing of paddy/raw rice, which is volatile due to monsoon, MSP revisions and global trends. Seasonal procurement requires significant inventory buildup and working capital, and cost increases may not be passed on to customers.",
-      "source_page": 36
-    },
-    {
-      "category": "Forex",
-      "headline": "Foreign exchange volatility with minimal hedging",
-      "detail": "Significant portion of revenue derived from exports, exposing to foreign exchange fluctuations. Company follows minimal hedging strategy, leaving it exposed to exchange rate volatility. Sharp appreciation of Rupee could reduce earnings and affect financial performance.",
-      "source_page": 34
-    },
-    {
-      "category": "Operational",
-      "headline": "Supply chain and logistics risks",
-      "detail": "Operations susceptible to logistical and supply chain risks including transportation delays, port congestion, warehousing shortages and product degradation during transit. Such disruptions may cause delayed shipments, customer dissatisfaction, order cancellations or contractual penalties.",
-      "source_page": 35
-    },
-    {
       "category": "Supplier Concentration",
-      "headline": "Reliance on external processors for rice supply",
-      "detail": "Reliance on external processors for supply of rice exposes to risks associated with their operational capacity, quality standards and delivery timelines. Disruptions due to raw material shortage, power outages, labour unrest or regulatory non-compliance could impair ability to fulfil export obligations.",
+      "headline": "Reliance on third-party processors for rice supply",
+      "detail": "Procures processed rice from third-party processors through agents and brokers. Disruptions due to paddy shortage, power outages, labour unrest, regulatory non-compliance or natural events could impair ability to fulfil overseas contracts, leading to order cancellations and reputational harm.",
       "source_page": 33
+    },
+    {
+      "category": "Geographic Concentration",
+      "headline": "Exports concentrated in Singapore, China and Benin",
+      "detail": "Revenue from operations is concentrated in a few export geographies. In FY26, Singapore contributed 33.14%, China 16.59% and Benin 9.40%. Adverse regulatory, political or trade developments in these markets could disrupt operations.",
+      "source_page": 33
+    },
+    {
+      "category": "Regulatory Action",
+      "headline": "China suspended rice export registration",
+      "detail": "In March 2026, GACC did not accept certain non-basmati broken rice consignments and suspended the Company's registration for rice exports to China pending review. Until revoked, the Company cannot export rice to China; FY26 China revenue was \u20b922,335.79 lakhs (16.59%).",
+      "source_page": 34
+    },
+    {
+      "category": "Forex and Price Volatility",
+      "headline": "Limited hedging exposes to currency and paddy price volatility",
+      "detail": "Procurement costs depend on paddy prices, yields, monsoon and government policies. A significant portion of revenue is from exports and the Company follows minimal hedging, leaving it exposed to foreign exchange volatility and potential margin compression.",
+      "source_page": 34
+    },
+    {
+      "category": "Regulatory and Policy",
+      "headline": "Government export restrictions can adversely impact operations",
+      "detail": "Rice exports are subject to government actions such as bans, duties and minimum export prices. The July 2023 white rice export ban and August 2023 parboiled rice duty adversely impacted FY24 revenue and PAT; future policy changes could affect supply commitments and financial performance.",
+      "source_page": 34
     }
   ],
   "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
