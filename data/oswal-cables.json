@@ -3,40 +3,40 @@
   "slug": "oswal-cables",
   "filing_type": "RHP",
   "board": "Mainboard",
-  "extracted_at": "2026-12-29T13:20:02.662367+00:00",
+  "extracted_at": "2026-12-30T05:46:26.798344+00:00",
   "issue_structure": {
     "fresh_issue_cr": 300.0,
-    "ofs_cr": 135.0,
+    "ofs_cr": 134.83,
     "ofs_shares": 12736000,
     "ofs_percentage": 31.0,
     "objects_summary": [
-      "Funding capital expenditure requirements for setting up a new project",
-      "Repayment/pre-payment, in part or full, of certain borrowings availed by the Company",
+      "Funding capital expenditure for setting up a new project",
+      "Repayment/pre-payment of certain borrowings availed by the Company",
       "General Corporate Purposes"
     ],
-    "source_page": 121
+    "source_page": 1
   },
   "financials": [
     {
       "fiscal_year": "FY24",
-      "revenue_cr": 487.75,
+      "revenue_cr": 487.752,
       "pat_cr": 26.74,
-      "total_debt_cr": 104.34,
-      "source_page": 81
+      "total_debt_cr": 110.339,
+      "source_page": 80
     },
     {
       "fiscal_year": "FY25",
-      "revenue_cr": 630.42,
-      "pat_cr": 29.77,
-      "total_debt_cr": 118.43,
-      "source_page": 81
+      "revenue_cr": 630.424,
+      "pat_cr": 29.772,
+      "total_debt_cr": 116.44,
+      "source_page": 80
     },
     {
       "fiscal_year": "FY26",
-      "revenue_cr": 614.77,
-      "pat_cr": 28.93,
-      "total_debt_cr": 233.32,
-      "source_page": 81
+      "revenue_cr": 614.769,
+      "pat_cr": 28.929,
+      "total_debt_cr": 164.976,
+      "source_page": 80
     }
   ],
   "litigation": {
@@ -47,62 +47,50 @@
     "source_page": 1
   },
   "valuation": {
-    "issue_pe_upper": 69.28,
+    "issue_pe_upper": 69.03,
     "peer_avg_pe": null,
     "peer_min_pe": null,
     "peer_max_pe": null,
     "ronw_pct": null,
     "nav_per_share": null,
-    "source_page": 81
+    "source_page": null
   },
   "top_risk_factors": [
     {
       "category": "Customer Concentration",
-      "headline": "Dependence on top customers",
-      "detail": "Over 57% of operating revenue came from top ten customers in the six months ended September 30, 2026 and preceding three Fiscals; top customer contributed 21.58% in H1 FY27. Loss of top customers could materially affect business and financial condition.",
+      "headline": "Over 57% of operating revenue from top 10 customers; loss of key customers may materially affect business and financial condition.",
+      "detail": "During six months ended Sep 30 2026 and preceding three fiscals, top 10 customers contributed 78.78% FY26 68.07% FY25 70.54% FY24 of revenue; no long-term contract with top customer; risk of order reduction delay or cancellation.",
       "source_page": 34
     },
     {
       "category": "Industry Concentration",
-      "headline": "Revenue concentrated in energy transmission and distribution",
-      "detail": "83.11%, 82.76%, 83.89% and 84.73% of revenue from operations in H1 FY27, FY26, FY25 and FY24 respectively was from the energy transmission and distribution industry. A downturn may adversely affect revenue and cash flows.",
-      "source_page": 35
+      "headline": "Over 80% of revenue from energy transmission and distribution sector; downturn may adversely impact cash flows and financial condition.",
+      "detail": "83.11% H1 FY26 84.73% FY24 83.89% FY25 82.76% FY26 of revenue from energy transmission and distribution; beyond this sector products used in railway and infrastructure industries.",
+      "source_page": 34
     },
     {
-      "category": "Operational Concentration",
-      "headline": "Significant dependence on Jaipur Unit-I",
-      "detail": "Operations are spread across three Units, but the Company is significantly dependent on Jaipur Unit-I, exposing operations to potential risks arising from local and regional factors.",
-      "source_page": 32
+      "category": "Negative Operating Cash Flow",
+      "headline": "Company experienced negative cash flow from operating activities in Fiscal 2026; recurring issue may adversely affect financial condition.",
+      "detail": "Restated financials show negative operating cash flow in FY26; if repeated could materially adverse effect on financial condition and results of operations.",
+      "source_page": 34
     },
     {
-      "category": "Cash Flow",
-      "headline": "Negative operating cash flow in Fiscal 2026",
-      "detail": "The Company experienced negative cash flow from operating activities in Fiscal 2026. If this recurs, it could have a material adverse effect on financial condition and results of operations.",
-      "source_page": 32
+      "category": "Trade Receivables Collection",
+      "headline": "Company has faced challenges in collection of some trade receivables; delays or defaults may affect cash flows and operations.",
+      "detail": "Company has faced challenges in collection of some trade receivables in the past; inability to collect may affect cash flows and results of operations.",
+      "source_page": 34
     },
     {
-      "category": "Receivables",
-      "headline": "Trade receivable collection challenges",
-      "detail": "The Company has faced challenges in collection of some trade receivables in the past. Inability to collect receivables, or continued delays or defaults, may affect cash flows and results of operations.",
-      "source_page": 32
+      "category": "Dependence on Single Unit",
+      "headline": "Significantly dependent on Jaipur Unit I exposing operations to local and regional risks.",
+      "detail": "Operations spread across three units but significantly dependent on Jaipur Unit I exposing operations to potential risks arising from local and regional factors.",
+      "source_page": 34
     },
     {
-      "category": "Dilution",
-      "headline": "Future equity issuance may dilute shareholding",
-      "detail": "Any future issuance of Equity Shares or convertible securities may dilute shareholding, and sales of Equity Shares by major shareholders may adversely affect the trading price of the Equity Shares.",
-      "source_page": 73
-    },
-    {
-      "category": "Regulatory",
-      "headline": "Changing laws and legal uncertainties",
-      "detail": "Changing laws, rules and regulations in India and legal uncertainties, including adverse application of corporate and tax laws, may adversely affect business, cash flows, prospects and results of operations.",
-      "source_page": 75
-    },
-    {
-      "category": "Macroeconomic",
-      "headline": "Political, economic and other external factors",
-      "detail": "Political, economic or other factors beyond control, including Indian economic conditions, interest rates, inflation, exchange rates and natural disasters, may adversely affect business, financial condition and results of operations.",
-      "source_page": 75
+      "category": "Regulatory and Compliance Burden",
+      "headline": "As a listed company significant resources will be required to maintain and improve disclosure and internal control over financial reporting.",
+      "detail": "As a listed company will be required to maintain and improve effectiveness of disclosure controls procedures and internal control over financial reporting significant resources and management attention required.",
+      "source_page": 74
     }
   ],
   "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."

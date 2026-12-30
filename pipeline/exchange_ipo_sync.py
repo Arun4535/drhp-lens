@@ -85,7 +85,15 @@ def detect_board(row: dict) -> str:
 
 def _find_lot_recursive(obj) -> int | None:
     if isinstance(obj, dict):
-        for k in ("lotSize", "minOrderQuantity", "marketLot", "bidLot", "minBidQty"):
+        for k in (
+            "lotSize",
+            "minBidQuantity",
+            "minimumOrderQuantity",
+            "minOrderQuantity",
+            "marketLot",
+            "bidLot",
+            "minBidQty",
+        ):
             val = obj.get(k)
             if val not in (None, "", "-", 0, "0"):
                 try:
@@ -224,7 +232,7 @@ def fetch_ipo_detail_and_subscription(
 def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
     """
     1. Try Yahoo Finance (<SYMBOL>.NS, then <SYMBOL>.BO).
-    2. Fall back to NSE /api/quote-equity?symbol=<SYMBOL> (captures NSE Emerge SME stocks & series).
+    2. Fall back to NSE /api/quote-equity and NextApi GetQuoteApi (captures NSE Emerge SM series).
     """
     clean_sym = symbol.strip().upper()
     for suffix in (".NS", ".BO"):
@@ -251,10 +259,12 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
         except Exception:
             continue
 
-    # NSE Equity / Emerge SME Quote Fallback
+    eq_referer = {"Referer": f"{NSE_BASE}/get-quotes/equity?symbol={quote(clean_sym)}"}
+
+    # NSE Equity / Emerge SME Quote Fallback #1
     nse_quote_url = f"{NSE_BASE}/api/quote-equity?symbol={quote(clean_sym)}"
     try:
-        resp = session.get(nse_quote_url, timeout=12)
+        resp = session.get(nse_quote_url, headers=eq_referer, timeout=12)
         if resp.status_code == 200:
             q = resp.json()
             info = q.get("info") or {}
@@ -270,6 +280,34 @@ def fetch_quote_details(session: requests.Session, symbol: str) -> dict:
                     "ticker": f"{clean_sym}.NS",
                     "board": board,
                 }
+    except Exception:
+        pass
+
+    # NSE Emerge SME Quote Fallback #2 (NextApi GetQuoteApi)
+    sme_next_url = (
+        f"{NSE_BASE}/api/NextApi/apiClient/GetQuoteApi"
+        f"?functionName=getSymbolData&marketType=N&series=SM&symbol={quote(clean_sym)}"
+    )
+    try:
+        resp = session.get(sme_next_url, headers=eq_referer, timeout=12)
+        if resp.status_code == 200:
+            payload = resp.json()
+            eq_list = payload.get("equityResponse") or []
+            if eq_list and isinstance(eq_list[0], dict):
+                trade_info = eq_list[0].get("tradeInfo") or eq_list[0].get("priceInfo") or eq_list[0]
+                meta_info = eq_list[0].get("metaData") or eq_list[0].get("info") or {}
+                price = to_float(
+                    trade_info.get("lastPrice")
+                    or trade_info.get("ltp")
+                    or trade_info.get("closePrice")
+                )
+                if price is not None:
+                    return {
+                        "price": round(price, 2),
+                        "company_name": meta_info.get("companyName"),
+                        "ticker": f"{clean_sym}.NS",
+                        "board": "SME",
+                    }
     except Exception:
         pass
 
@@ -292,7 +330,6 @@ def normalize_nse_row(session: requests.Session, row: dict, default_status: str)
     close_date = row.get("issueEndDate") or row.get("closeDate") or row.get("endDate")
     listing_date = row.get("listingDate") or row.get("dateOfListing")
 
-    # Reject placeholder "-" rows with no valid dates unless status is Upcoming
     if default_status != "Upcoming" and not any(
         is_valid_date(d) for d in (open_date, close_date, listing_date)
     ):

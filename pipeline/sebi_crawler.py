@@ -227,7 +227,7 @@ def parse_sebi_table(html: str, base_url: str, filing_type: str) -> list[dict]:
 def fetch_sebi_candidates(
     active_targets: dict[str, dict],
     lookback_days: int = 14,
-    max_pages: int = 5,
+    max_pages: int = 10,
     skip_sluggish: set[str] | None = None,
 ) -> list[dict]:
     cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
@@ -521,7 +521,7 @@ def run_extractor(pdf_path: Path, item: dict) -> dict | None:
 def main():
     parser = argparse.ArgumentParser(description="Crawl and extract SEBI RHP/DRHP filings")
     parser.add_argument("--days", type=int, default=14, help="Lookback days for non-active filings")
-    parser.add_argument("--max-pages", type=int, default=5, help="Max SEBI index pages to scan (out of 199)")
+    parser.add_argument("--max-pages", type=int, default=10, help="Max SEBI index pages to scan (out of 199)")
     parser.add_argument("--limit", type=int, default=5, help="Max filings to extract per run")
     parser.add_argument(
         "--active-only",
