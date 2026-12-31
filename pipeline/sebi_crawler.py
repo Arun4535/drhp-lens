@@ -16,6 +16,12 @@ try:
 except ImportError:
     import fitz
 
+from pipeline.validate import (
+    save_or_reject_report,
+    validate_report,
+    validate_report_consistency,
+)
+
 
 def _load_dotenv() -> None:
     """Load key=value pairs from .env into os.environ if not already set."""
@@ -118,22 +124,63 @@ def get_pdf_page_count(pdf_path: Path) -> int:
         return 0
 
 
-def load_existing_reports(data_dir: Path = Path("data")) -> dict[str, str]:
-    existing = {}
-    for path in data_dir.glob("*.json"):
+def load_existing_reports(
+    data_dir: Path = Path("data"),
+    raw_dir: Path = Path("raw_pdfs"),
+) -> dict[str, str]:
+    """
+    Return slugs of valid published reports in data/*.json. Any invalid report found in
+    data/ is moved to data/rejected/ and deleted from data/ so it is re-extracted.
+    """
+    existing: dict[str, str] = {}
+    if not data_dir.exists():
+        return existing
+
+    for path in sorted(data_dir.glob("*.json")):
         if path.name == "market_feed.json":
             continue
         try:
             doc = json.loads(path.read_text(encoding="utf-8"))
-            financials = doc.get("financials") or []
-            has_real_financials = any(
-                f.get("revenue_cr") is not None or f.get("pat_cr") is not None
-                for f in financials
+        except Exception as exc:
+            rejected_dir = data_dir / "rejected"
+            rejected_dir.mkdir(parents=True, exist_ok=True)
+            rejected_path = rejected_dir / path.name
+            rejected_path.write_text(
+                json.dumps({"slug": path.stem, "validation_errors": [f"Corrupt JSON: {exc}"]}, indent=2),
+                encoding="utf-8",
             )
-            if doc.get("slug") and has_real_financials:
-                existing[doc["slug"]] = str(doc.get("filing_type") or "DRHP").upper()
-        except Exception:
+            path.unlink(missing_ok=True)
+            print(f"[Quarantined] Corrupt JSON in data/ moved -> {rejected_path}")
             continue
+
+        slug = doc.get("slug") or path.stem
+        financials = doc.get("financials") or []
+        has_real_financials = any(
+            f.get("revenue_cr") is not None or f.get("pat_cr") is not None
+            for f in financials
+        )
+
+        errors = validate_report_consistency(doc)
+        if not has_real_financials:
+            errors.append("missing restated revenue_cr and pat_cr")
+
+        cached_pdf = raw_dir / f"{slug}.pdf"
+        if cached_pdf.exists():
+            errors.extend(validate_report(doc, cached_pdf))
+
+        errors = list(dict.fromkeys(errors))
+        if errors:
+            rejected_dir = data_dir / "rejected"
+            rejected_dir.mkdir(parents=True, exist_ok=True)
+            rejected_path = rejected_dir / path.name
+            rejected_payload = {**doc, "validation_errors": errors}
+            rejected_path.write_text(json.dumps(rejected_payload, indent=2), encoding="utf-8")
+            path.unlink(missing_ok=True)
+            print(f"[Quarantined] Invalid published report moved -> {rejected_path}")
+            continue
+
+        existing[slug] = str(doc.get("filing_type") or "DRHP").upper()
+
     return existing
 
 
@@ -162,14 +209,21 @@ def load_active_market_targets(feed_path: Path = Path("data/market_feed.json")) 
 def load_local_cached_candidates(
     active_targets: dict[str, dict],
     raw_dir: Path = Path("raw_pdfs"),
+    data_dir: Path = Path("data"),
+    min_cached_pages: int = 20,
+    include_all_cached: bool = False,
 ) -> list[dict]:
-    """Detect full (>20 page) PDFs already cached in raw_pdfs/ for active IPOs."""
-    cached = []
+    """Detect full PDFs cached in raw_pdfs/ for active IPOs, rejected reports, or forced re-runs."""
+    cached: list[dict] = []
     if not raw_dir.exists():
         return cached
+
+    seen_slugs: set[str] = set()
+
     for slug, target in active_targets.items():
         pdf_path = raw_dir / f"{slug}.pdf"
-        if pdf_path.exists() and get_pdf_page_count(pdf_path) > 20:
+        if pdf_path.exists() and get_pdf_page_count(pdf_path) > min_cached_pages:
+            seen_slugs.add(slug)
             cached.append({
                 "title": target["company_name"],
                 "slug": slug,
@@ -182,6 +236,61 @@ def load_local_cached_candidates(
                 "active_status": target["status"],
                 "upper_price": target.get("upper_price"),
             })
+
+    rejected_dir = data_dir / "rejected"
+    if rejected_dir.exists():
+        for rej_path in sorted(rejected_dir.glob("*.json")):
+            try:
+                rej_doc = json.loads(rej_path.read_text(encoding="utf-8"))
+            except Exception:
+                rej_doc = {}
+            slug = rej_doc.get("slug") or rej_path.stem
+            if slug in seen_slugs:
+                continue
+            pdf_path = raw_dir / f"{slug}.pdf"
+            if pdf_path.exists() and get_pdf_page_count(pdf_path) > min_cached_pages:
+                seen_slugs.add(slug)
+                cached.append({
+                    "title": rej_doc.get("company_name") or slug,
+                    "slug": slug,
+                    "filing_type": str(rej_doc.get("filing_type") or "RHP").upper(),
+                    "is_abridged": False,
+                    "filed_date": "",
+                    "filed_dt": datetime.now(timezone.utc),
+                    "detail_url": f"local://{pdf_path.as_posix()}",
+                    "board": rej_doc.get("board") or "Mainboard",
+                    "active_status": None,
+                    "upper_price": None,
+                })
+
+    if include_all_cached:
+        for pdf_path in sorted(raw_dir.glob("*.pdf")):
+            slug = pdf_path.stem
+            if slug in seen_slugs:
+                continue
+            if get_pdf_page_count(pdf_path) <= min_cached_pages:
+                continue
+            existing_meta: dict = {}
+            existing_file = data_dir / f"{slug}.json"
+            if existing_file.exists():
+                try:
+                    existing_meta = json.loads(existing_file.read_text(encoding="utf-8"))
+                except Exception:
+                    existing_meta = {}
+            seen_slugs.add(slug)
+            cached.append({
+                "title": existing_meta.get("company_name") or slug,
+                "slug": slug,
+                "filing_type": str(existing_meta.get("filing_type") or "RHP").upper(),
+                "is_abridged": False,
+                "filed_date": "",
+                "filed_dt": datetime.now(timezone.utc),
+                "detail_url": f"local://{pdf_path.as_posix()}",
+                "board": existing_meta.get("board") or "Mainboard",
+                "active_status": None,
+                "upper_price": None,
+            })
+
     return cached
 
 
@@ -405,7 +514,7 @@ def prioritize_filings(
             if filed_dt and filed_dt < general_cutoff:
                 continue
             tier = 2 if filing_type == "RHP" else 3
-            item["board"] = "Mainboard"
+            item["board"] = item.get("board") or "Mainboard"
             item["active_status"] = None
             item["upper_price"] = None
 
@@ -476,13 +585,14 @@ def resolve_and_download_pdf(
     out_dir: Path = Path("raw_pdfs"),
     max_retries: int = 4,
     redownload: bool = False,
+    min_cached_pages: int = 20,
 ) -> Path | None:
     out_dir.mkdir(exist_ok=True)
     pdf_path = out_dir / f"{slug}.pdf"
     part_path = out_dir / f"{slug}.pdf.part"
 
     if detail_url.startswith("local://") or (
-        not redownload and pdf_path.exists() and get_pdf_page_count(pdf_path) > 20
+        not redownload and pdf_path.exists() and get_pdf_page_count(pdf_path) > min_cached_pages
     ):
         print(f"    Using cached full PDF: {pdf_path}")
         return pdf_path
@@ -575,6 +685,125 @@ def run_extractor(pdf_path: Path, item: dict) -> dict | None:
     return None
 
 
+def run_crawl(
+    days: int = 14,
+    max_pages: int = 10,
+    limit: int = 5,
+    active_only: bool = False,
+    force: bool = False,
+    redownload: bool = False,
+    dry_run: bool = False,
+    data_dir: Path = Path("data"),
+    raw_dir: Path = Path("raw_pdfs"),
+    feed_path: Path = Path("data/market_feed.json"),
+    min_cached_pages: int = 20,
+) -> set[str]:
+    active_targets = load_active_market_targets(feed_path=feed_path)
+    valid_existing = load_existing_reports(data_dir=data_dir, raw_dir=raw_dir)
+    existing_reports = {} if force else valid_existing
+    print(f"Loaded {len(active_targets)} Open/Upcoming targets from {feed_path}")
+
+    local_cached = (
+        []
+        if redownload
+        else load_local_cached_candidates(
+            active_targets,
+            raw_dir=raw_dir,
+            data_dir=data_dir,
+            min_cached_pages=min_cached_pages,
+            include_all_cached=force and not active_only,
+        )
+    )
+    cached_slugs = {c["slug"] for c in local_cached}
+    if local_cached:
+        print(f"Found {len(local_cached)} cached full RHP PDF(s) in {raw_dir}: {sorted(cached_slugs)}")
+
+    raw_candidates = list(local_cached)
+    if not (active_only and len(cached_slugs) >= len(active_targets)):
+        raw_candidates.extend(
+            fetch_sebi_candidates(
+                active_targets=active_targets,
+                lookback_days=days,
+                max_pages=max_pages,
+                skip_sluggish=cached_slugs,
+            )
+        )
+
+    queue = prioritize_filings(
+        raw_candidates,
+        active_targets,
+        existing_reports,
+        general_days=days,
+    )
+
+    if active_only:
+        queue = [q for q in queue if q.get("active_status") in ("Open", "Upcoming")]
+
+    slug_candidate_counts: dict[str, int] = {}
+    for q in queue:
+        slug_candidate_counts[q["slug"]] = slug_candidate_counts.get(q["slug"], 0) + 1
+
+    print(f"Prioritized queue: {len(queue)} candidate(s) (processing up to {limit} unique IPOs)")
+    completed_slugs: set[str] = set()
+    attempted_per_slug: dict[str, int] = {}
+
+    for item in queue:
+        if len(completed_slugs) >= limit:
+            break
+        slug = item["slug"]
+        if slug in completed_slugs:
+            continue
+
+        attempted_per_slug[slug] = attempted_per_slug.get(slug, 0) + 1
+        tag = (
+            f"[{item['active_status']} {item['filing_type']}]"
+            if item.get("active_status")
+            else f"[{item['filing_type']}]"
+        )
+        print(f" -> {tag} {item['title']} (slug={slug})")
+
+        if dry_run:
+            completed_slugs.add(slug)
+            continue
+
+        pdf_path = resolve_and_download_pdf(
+            item["detail_url"],
+            slug,
+            out_dir=raw_dir,
+            redownload=redownload,
+            min_cached_pages=min_cached_pages,
+        )
+        if not pdf_path:
+            continue
+
+        page_count = get_pdf_page_count(pdf_path)
+        if page_count == 0:
+            print(f"    [Warning] Downloaded file for {slug} is not a valid PDF; skipping.")
+            pdf_path.unlink(missing_ok=True)
+            continue
+
+        has_more_candidates = attempted_per_slug[slug] < slug_candidate_counts[slug]
+        if page_count <= min_cached_pages and has_more_candidates:
+            print(
+                f"    Skipping {page_count}-page Abridged PDF; trying next full filing candidate for {slug}..."
+            )
+            continue
+
+        report_dict = run_extractor(pdf_path, item)
+        if report_dict:
+            report_dict["slug"] = slug
+            report_dict["filing_type"] = item["filing_type"]
+            report_dict["board"] = item["board"]
+            written_path = save_or_reject_report(report_dict, pdf_path, data_dir=data_dir)
+            if "rejected" in written_path.parts:
+                print(f"    [Rejected] Grounding check failed -> {written_path}")
+            else:
+                print(f"    Saved {written_path}")
+                completed_slugs.add(slug)
+
+    return completed_slugs
+
+
 def main():
     parser = argparse.ArgumentParser(description="Crawl and extract SEBI RHP/DRHP filings")
     parser.add_argument("--days", type=int, default=14, help="Lookback days for non-active filings")
@@ -602,93 +831,15 @@ def main():
     )
     args = parser.parse_args()
 
-    active_targets = load_active_market_targets()
-    existing_reports = {} if args.force else load_existing_reports()
-    print(f"Loaded {len(active_targets)} Open/Upcoming targets from market_feed.json")
-
-    local_cached = [] if args.redownload else load_local_cached_candidates(active_targets)
-    cached_slugs = {c["slug"] for c in local_cached}
-    if local_cached:
-        print(f"Found {len(local_cached)} cached full RHP PDF(s) in raw_pdfs/: {sorted(cached_slugs)}")
-
-    raw_candidates = list(local_cached)
-    if not (args.active_only and len(cached_slugs) >= len(active_targets)):
-        raw_candidates.extend(
-            fetch_sebi_candidates(
-                active_targets=active_targets,
-                lookback_days=args.days,
-                max_pages=args.max_pages,
-                skip_sluggish=cached_slugs,
-            )
-        )
-
-    queue = prioritize_filings(
-        raw_candidates,
-        active_targets,
-        existing_reports,
-        general_days=args.days,
+    run_crawl(
+        days=args.days,
+        max_pages=args.max_pages,
+        limit=args.limit,
+        active_only=args.active_only,
+        force=args.force,
+        redownload=args.redownload,
+        dry_run=args.dry_run,
     )
-
-    if args.active_only:
-        queue = [q for q in queue if q.get("active_status") in ("Open", "Upcoming")]
-
-    slug_candidate_counts: dict[str, int] = {}
-    for q in queue:
-        slug_candidate_counts[q["slug"]] = slug_candidate_counts.get(q["slug"], 0) + 1
-
-    print(f"Prioritized queue: {len(queue)} candidate(s) (processing up to {args.limit} unique IPOs)")
-    completed_slugs: set[str] = set()
-    attempted_per_slug: dict[str, int] = {}
-
-    for item in queue:
-        if len(completed_slugs) >= args.limit:
-            break
-        slug = item["slug"]
-        if slug in completed_slugs:
-            continue
-
-        attempted_per_slug[slug] = attempted_per_slug.get(slug, 0) + 1
-        tag = (
-            f"[{item['active_status']} {item['filing_type']}]"
-            if item.get("active_status")
-            else f"[{item['filing_type']}]"
-        )
-        print(f" -> {tag} {item['title']} (slug={slug})")
-
-        if args.dry_run:
-            completed_slugs.add(slug)
-            continue
-
-        pdf_path = resolve_and_download_pdf(
-            item["detail_url"],
-            slug,
-            redownload=args.redownload,
-        )
-        if not pdf_path:
-            continue
-
-        page_count = get_pdf_page_count(pdf_path)
-        if page_count == 0:
-            print(f"    [Warning] Downloaded file for {slug} is not a valid PDF; skipping.")
-            pdf_path.unlink(missing_ok=True)
-            continue
-
-        has_more_candidates = attempted_per_slug[slug] < slug_candidate_counts[slug]
-        if page_count <= 20 and has_more_candidates:
-            print(
-                f"    Skipping {page_count}-page Abridged PDF; trying next full filing candidate for {slug}..."
-            )
-            continue
-
-        report_dict = run_extractor(pdf_path, item)
-        if report_dict:
-            report_dict["slug"] = slug
-            report_dict["filing_type"] = item["filing_type"]
-            report_dict["board"] = item["board"]
-            out_file = Path("data") / f"{slug}.json"
-            out_file.write_text(json.dumps(report_dict, indent=2), encoding="utf-8")
-            print(f"    Saved {out_file}")
-            completed_slugs.add(slug)
 
 
 if __name__ == "__main__":

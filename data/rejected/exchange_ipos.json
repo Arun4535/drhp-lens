@@ -7,5 +7,9 @@
     "mainboard": 0,
     "sme": 0
   },
-  "ipos": []
+  "ipos": [],
+  "validation_errors": [
+    "missing required slug or company_name",
+    "missing restated revenue_cr and pat_cr"
+  ]
 }

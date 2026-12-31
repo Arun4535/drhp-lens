@@ -1,0 +1,132 @@
+{
+  "company_name": "SAFFRON SPECIALITY PAPERS LIMITED",
+  "slug": "saffron-speciality-papers",
+  "filing_type": "DRHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:44:16.715770+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": null,
+    "ofs_cr": null,
+    "ofs_shares": null,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Funding long-term working capital requirements of the Company",
+      "Repayment/pre-payment, in full or in part, of certain outstanding borrowings availed by the Company",
+      "General Corporate Purposes"
+    ],
+    "source_page": 108
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 173.55,
+      "pat_cr": 5.64,
+      "non_current_borrowings_cr": 51.96,
+      "current_borrowings_cr": 38.13,
+      "total_debt_cr": 90.09,
+      "source_page": 287,
+      "balance_sheet_page": 286
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 250.65,
+      "pat_cr": 11.06,
+      "non_current_borrowings_cr": 68.22,
+      "current_borrowings_cr": 72.72,
+      "total_debt_cr": 140.93,
+      "source_page": 287,
+      "balance_sheet_page": 286
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 343.03,
+      "pat_cr": 15.83,
+      "non_current_borrowings_cr": 82.03,
+      "current_borrowings_cr": 103.8,
+      "total_debt_cr": 185.83,
+      "source_page": 287,
+      "balance_sheet_page": 286
+    }
+  ],
+  "litigation": {
+    "parties_covered": [
+      "Company",
+      "Promoters",
+      "Directors (other than Promoters)",
+      "KMPs & SMPs (other than Promoters & Directors)"
+    ],
+    "coverage_note": "Covers direct and indirect tax proceedings involving the Company, Promoters, Directors (other than Promoters), and KMPs & SMPs (other than Promoters & Directors) per the tax proceedings summary table.",
+    "company_cases_count": 2,
+    "promoter_cases_count": 1,
+    "directors_cases_count": 3,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 1.861,
+    "promoter_amount_cr": 0.003,
+    "directors_amount_cr": 0.054,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": 1.918,
+    "source_page": 371
+  },
+  "valuation": {
+    "issue_pe_upper": null,
+    "peer_avg_pe": null,
+    "peer_min_pe": null,
+    "peer_max_pe": 7.31,
+    "ronw_pct": 35.82,
+    "nav_per_share": 39.15,
+    "source_page": 122
+  },
+  "top_risk_factors": [
+    {
+      "category": "Customer Concentration",
+      "headline": "Revenue concentrated in top 10 customers",
+      "detail": "Top 10 customers contributed 63.87%, 47.72%, 50.33% and 48.68% of revenue from operations in Q1 FY27, FY26, FY25 and FY24 respectively; no formal contracts with customers.",
+      "source_page": 26
+    },
+    {
+      "category": "Supplier Concentration",
+      "headline": "Raw material purchases concentrated in top 10 suppliers",
+      "detail": "Top 10 suppliers accounted for 73.05%, 71.58%, 74.07% and 73.72% of overall purchases in Q1 FY27, FY26, FY25 and FY24 respectively; no formal contracts with suppliers.",
+      "source_page": 27
+    },
+    {
+      "category": "Customer Contracts",
+      "headline": "No formal contracts with key customers",
+      "detail": "Company has not entered into formal contracts or exclusive arrangements with key customers; orders may be modified, cancelled or not fully paid, which could adversely affect revenue and cash flows.",
+      "source_page": 27
+    },
+    {
+      "category": "Supplier Contracts",
+      "headline": "No formal contracts with key suppliers",
+      "detail": "Company has not entered into formal contracts or exclusive arrangements with key suppliers; inability to procure materials at favorable terms or at all may adversely affect business and operations.",
+      "source_page": 27
+    },
+    {
+      "category": "Use of Proceeds",
+      "headline": "Funding requirements not appraised",
+      "detail": "Funding requirements and proposed deployment of Net Proceeds have not been appraised by any bank, financial institution or independent agency; management has broad discretion over use of Net Proceeds.",
+      "source_page": 109
+    },
+    {
+      "category": "Industry Data Reliance",
+      "headline": "Reliance on third-party industry report",
+      "detail": "Industry information derived from third-party Infomerics Report commissioned and paid for by the Company; data may be re-ordered and has not been independently verified by the Company.",
+      "source_page": 26
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY24].revenue_cr: value 173.55 Cr not verified in row 'revenue from operations' for FY24",
+    "financials[FY24].pat_cr: value 5.64 Cr not verified in row 'profit after tax' for FY24",
+    "financials[FY24].non_current_borrowings_cr: non_current borrowings 51.96 Cr not verified on balance sheet for FY24",
+    "financials[FY24].current_borrowings_cr: current borrowings 38.13 Cr not verified on balance sheet for FY24",
+    "financials[FY25].revenue_cr: value 250.65 Cr not verified in row 'revenue from operations' for FY25",
+    "financials[FY25].pat_cr: value 11.06 Cr not verified in row 'profit after tax' for FY25",
+    "financials[FY25].non_current_borrowings_cr: non_current borrowings 68.22 Cr not verified on balance sheet for FY25",
+    "financials[FY25].current_borrowings_cr: current borrowings 72.72 Cr not verified on balance sheet for FY25",
+    "financials[FY26].pat_cr: value 15.83 Cr not verified in row 'profit after tax' for FY26",
+    "litigation.total_amount_involved_cr: row label 'total' not found on cited page"
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "company_name": "Chandan Steel Limited",
+  "slug": "chandan-steel-udrhp-1-chandan-steel-draft-abridged-prospectu",
+  "filing_type": "DRHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:43:08.106335+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 530.0,
+    "ofs_cr": null,
+    "ofs_shares": 12145724,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Funding working capital requirements",
+      "General corporate purposes"
+    ],
+    "source_page": 147
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 1937.99,
+      "pat_cr": 266.802,
+      "non_current_borrowings_cr": 21.618,
+      "current_borrowings_cr": 111.898,
+      "total_debt_cr": 133.516,
+      "source_page": 79,
+      "balance_sheet_page": 78
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 1793.329,
+      "pat_cr": 181.345,
+      "non_current_borrowings_cr": 8.312,
+      "current_borrowings_cr": 162.47,
+      "total_debt_cr": 170.782,
+      "source_page": 79,
+      "balance_sheet_page": 78
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 2237.533,
+      "pat_cr": 219.445,
+      "non_current_borrowings_cr": 48.613,
+      "current_borrowings_cr": 188.051,
+      "total_debt_cr": 236.664,
+      "source_page": 79,
+      "balance_sheet_page": 78
+    }
+  ],
+  "litigation": {
+    "parties_covered": [],
+    "coverage_note": null,
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "directors_cases_count": null,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": null,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": null,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": null,
+    "source_page": 1
+  },
+  "valuation": {
+    "issue_pe_upper": null,
+    "peer_avg_pe": 28.54,
+    "peer_min_pe": 18.08,
+    "peer_max_pe": 35.56,
+    "ronw_pct": 17.06,
+    "nav_per_share": 118.58,
+    "source_page": 160
+  },
+  "top_risk_factors": [
+    {
+      "category": "Supplier Concentration",
+      "headline": "Dependence on top 10 suppliers",
+      "detail": "Top 10 suppliers contributed 37.94%, 45.11%, 44.88% and 48.51% of total purchases for six months ended Sep 30, 2026 and FY26, FY25 and FY24; disruption may affect operations.",
+      "source_page": 24
+    },
+    {
+      "category": "Raw Material Price Volatility",
+      "headline": "Volatile raw material prices",
+      "detail": "Raw material prices are subject to global commodity cycles, supply-demand imbalances, energy prices, geopolitical events, sanctions, freight and currency fluctuations; ability to pass costs is not assured.",
+      "source_page": 25
+    },
+    {
+      "category": "Import Dependence",
+      "headline": "Significant import exposure",
+      "detail": "Imports were 48.65%, 46.72%, 58.50% and 64.92% of total purchases for six months ended Sep 30, 2026 and FY26, FY25 and FY24; exposed to import policy, duties, sanctions, freight and FX.",
+      "source_page": 25
+    },
+    {
+      "category": "Raw Material Quality",
+      "headline": "Quality variability in raw materials",
+      "detail": "Variability in chemical composition, purity, grade or physical characteristics of scrap, ferro alloys and fluxes may affect furnace performance, yield, throughput and product quality.",
+      "source_page": 25
+    },
+    {
+      "category": "Supply Commitments",
+      "headline": "No long-term supply commitments",
+      "detail": "Procurement is on a purchase-order basis without long-term commitments, increasing exposure to supply and price volatility; major supplier distress may disrupt production.",
+      "source_page": 25
+    },
+    {
+      "category": "Supplier Distress",
+      "headline": "Major supplier financial distress",
+      "detail": "Delay, shortage, breach, failure to supply contracted quantities, quality inconsistency, financial distress or insolvency of a major supplier may disrupt production and increase costs.",
+      "source_page": 25
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY24].revenue_cr: value 1937.99 Cr not verified in row 'revenue from operations' for FY24",
+    "financials[FY24].pat_cr: value 266.802 Cr not verified in row 'profit after tax' for FY24",
+    "financials[FY24].non_current_borrowings_cr: non_current borrowings 21.618 Cr not verified on balance sheet for FY24",
+    "financials[FY24].current_borrowings_cr: current borrowings 111.898 Cr not verified on balance sheet for FY24"
+  ]
+}

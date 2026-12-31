@@ -1,0 +1,134 @@
+{
+  "company_name": "APAR ADVERTISERS LIMITED",
+  "slug": "apar-advertisers",
+  "filing_type": "RHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:36:51.468325+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 18.804,
+    "ofs_cr": null,
+    "ofs_shares": null,
+    "ofs_percentage": null,
+    "objects_summary": [],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 42.5372,
+      "pat_cr": 2.7695,
+      "non_current_borrowings_cr": 2.1551,
+      "current_borrowings_cr": 0.06,
+      "total_debt_cr": 2.2151,
+      "source_page": 59,
+      "balance_sheet_page": 58
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 52.3917,
+      "pat_cr": 3.6731,
+      "non_current_borrowings_cr": 1.3834,
+      "current_borrowings_cr": 0.0143,
+      "total_debt_cr": 1.3977,
+      "source_page": 59,
+      "balance_sheet_page": 58
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 61.2506,
+      "pat_cr": 7.0427,
+      "non_current_borrowings_cr": 0.0538,
+      "current_borrowings_cr": 0.2565,
+      "total_debt_cr": 0.3103,
+      "source_page": 59,
+      "balance_sheet_page": 58
+    }
+  ],
+  "litigation": {
+    "parties_covered": [
+      "Company",
+      "Promoters",
+      "Directors (other than Promoters)",
+      "KMP",
+      "SMP"
+    ],
+    "coverage_note": "Summary table covers outstanding legal proceedings involving the Company, Promoters, Directors (other than Promoters), Key Managerial Personnel, and Senior Management Personnel.",
+    "company_cases_count": 3,
+    "promoter_cases_count": 12,
+    "directors_cases_count": 0,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 0.5198,
+    "promoter_amount_cr": 1.1622,
+    "directors_amount_cr": null,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": 1.682,
+    "source_page": 26
+  },
+  "valuation": {
+    "issue_pe_upper": 7.46,
+    "peer_avg_pe": 23.68,
+    "peer_min_pe": 16.26,
+    "peer_max_pe": 28.14,
+    "ronw_pct": 43.03,
+    "nav_per_share": 23.35,
+    "source_page": 99
+  },
+  "top_risk_factors": [
+    {
+      "category": "Legal Proceedings",
+      "headline": "Outstanding legal proceedings may adversely affect business",
+      "detail": "Company, Promoters, Directors, KMP and SMP have outstanding criminal, tax, statutory/regulatory and civil proceedings; adverse outcomes may affect reputation, operations, cash flows and financial condition.",
+      "source_page": 25
+    },
+    {
+      "category": "Registered Office Lease",
+      "headline": "Registered office is leased and not owned",
+      "detail": "Registered office is occupied on a lease basis; non-renewal or termination of the lease agreement could adversely impact operations and business.",
+      "source_page": 26
+    },
+    {
+      "category": "Trademark Litigation",
+      "headline": "Trademark infringement suit involving APAR mark",
+      "detail": "Apar Corporation and Apar Industries filed a Commercial IP Suit against the Company and Director Tejen B Botadra seeking injunction and approximately \u20b950.00 lakh damages over use of the APAR mark and domain name.",
+      "source_page": 239
+    },
+    {
+      "category": "Regulatory Notice",
+      "headline": "ESIC notice for alleged non-payment of contributions",
+      "detail": "Company received ESIC notice dated July 28, 2026 alleging non-payment of ESIC contributions for July 2021 to March 2023; estimated liability is approximately \u20b90.55 lakh, subject to final determination.",
+      "source_page": 239
+    },
+    {
+      "category": "Tax Proceedings",
+      "headline": "Tax proceedings against Promoters",
+      "detail": "Summary table discloses 10 tax proceedings against Promoters with aggregate amount involved of \u20b9114.79 lakh (including e-proceedings not yet converted to outstanding demands).",
+      "source_page": 26
+    },
+    {
+      "category": "Criminal Litigation",
+      "headline": "Criminal proceedings initiated by Company/Promoters",
+      "detail": "Summary Case No. 4301667 of 2023 against Panorama Outdoors relates to dishonoured cheque of \u20b91.43 lakh; proceedings are pending before Additional Metropolitan Magistrate, Mumbai.",
+      "source_page": 238
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "issue_structure.fresh_issue_cr: value 18.804 Cr not verified in row 'fresh issue'",
+    "financials[FY24].revenue_cr: value 42.5372 Cr not verified in row 'revenue from operations' for FY24",
+    "financials[FY24].pat_cr: value 2.7695 Cr not verified in row 'profit after tax' for FY24",
+    "financials[FY24].non_current_borrowings_cr: non_current borrowings 2.1551 Cr not verified on balance sheet for FY24",
+    "financials[FY24].current_borrowings_cr: current borrowings 0.06 Cr not verified on balance sheet for FY24",
+    "financials[FY25].revenue_cr: value 52.3917 Cr not verified in row 'revenue from operations' for FY25",
+    "financials[FY25].pat_cr: value 3.6731 Cr not verified in row 'profit after tax' for FY25",
+    "financials[FY25].non_current_borrowings_cr: non_current borrowings 1.3834 Cr not verified on balance sheet for FY25",
+    "financials[FY25].current_borrowings_cr: current borrowings 0.0143 Cr not verified on balance sheet for FY25",
+    "financials[FY26].revenue_cr: value 61.2506 Cr not verified in row 'revenue from operations' for FY26",
+    "litigation.company_cases_count: 3 not verified in company row",
+    "litigation.company_amount_cr: value 0.5198 Cr not verified in row 'company'",
+    "litigation.promoter_cases_count: 12 not verified in promoter row",
+    "litigation.promoter_amount_cr: value 1.1622 Cr not verified in row 'promoter'",
+    "litigation.total_amount_involved_cr: value 1.682 Cr not verified in row 'total'"
+  ]
+}

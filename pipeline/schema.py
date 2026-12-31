@@ -60,26 +60,71 @@ class FinancialRecord(BaseModel):
     pat_cr: Optional[float] = Field(
         None, description="Restated Profit After Tax (PAT) in INR Crores (negative if loss)"
     )
+    non_current_borrowings_cr: Optional[float] = Field(
+        None, description="Non-current borrowings from Restated Balance Sheet in INR Crores"
+    )
+    current_borrowings_cr: Optional[float] = Field(
+        None, description="Current borrowings from Restated Balance Sheet in INR Crores"
+    )
     total_debt_cr: Optional[float] = Field(
-        None, description="Total borrowings / debt in INR Crores if disclosed"
+        None, description="Total borrowings (non-current + current borrowings) in INR Crores"
     )
     source_page: int = Field(1, description="1-indexed PDF page number for restated financials")
+    balance_sheet_page: Optional[int] = Field(
+        None, description="1-indexed PDF page number for Restated Balance Sheet borrowings"
+    )
 
     @field_validator("source_page", mode="before")
     @classmethod
     def validate_page(cls, v):
         return _coerce_page(v, 1)
 
+    @field_validator("balance_sheet_page", mode="before")
+    @classmethod
+    def validate_bs_page(cls, v):
+        if v is None or v == "":
+            return None
+        return _coerce_page(v, 1)
+
 
 class LitigationSummary(BaseModel):
+    parties_covered: list[str] = Field(
+        default_factory=list,
+        description="Explicit list of parties covered by the litigation summary table",
+    )
+    coverage_note: Optional[str] = Field(
+        None,
+        description="Concise factual note stating which parties the litigation totals cover",
+    )
     company_cases_count: Optional[int] = Field(
         None, description="Total outstanding litigation cases involving the Company"
     )
     promoter_cases_count: Optional[int] = Field(
         None, description="Total outstanding litigation cases involving Promoters"
     )
+    directors_cases_count: Optional[int] = Field(
+        None, description="Total outstanding litigation cases involving Directors"
+    )
     subsidiary_cases_count: Optional[int] = Field(
         None, description="Total outstanding litigation cases involving Subsidiaries"
+    )
+    group_companies_cases_count: Optional[int] = Field(
+        None, description="Total outstanding litigation cases involving Group Companies"
+    )
+    company_amount_cr: Optional[float] = Field(
+        None, description="Quantifiable amount involved for Company proceedings in INR Crores"
+    )
+    promoter_amount_cr: Optional[float] = Field(
+        None, description="Quantifiable amount involved for Promoter proceedings in INR Crores"
+    )
+    directors_amount_cr: Optional[float] = Field(
+        None, description="Quantifiable amount involved for Director proceedings in INR Crores"
+    )
+    subsidiary_amount_cr: Optional[float] = Field(
+        None, description="Quantifiable amount involved for Subsidiary proceedings in INR Crores"
+    )
+    group_companies_amount_cr: Optional[float] = Field(
+        None, description="Quantifiable amount involved for Group Companies proceedings in INR Crores"
     )
     total_amount_involved_cr: Optional[float] = Field(
         None, description="Aggregate quantifiable amount involved across proceedings in INR Crores"
@@ -90,6 +135,15 @@ class LitigationSummary(BaseModel):
     @classmethod
     def validate_page(cls, v):
         return _coerce_page(v, 1)
+
+    @field_validator("parties_covered", mode="before")
+    @classmethod
+    def coerce_parties(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            return [part.strip() for part in v.replace(";", ",").split(",") if part.strip()]
+        return [str(item).strip() for item in v if str(item).strip()]
 
 
 class ValuationMetrics(BaseModel):

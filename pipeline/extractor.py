@@ -1,8 +1,10 @@
 import json
+import logging
 import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 try:
     import pymupdf as fitz
@@ -13,6 +15,8 @@ import httpx
 from pydantic import ValidationError
 
 from pipeline.schema import DRHPReport
+
+logger = logging.getLogger(__name__)
 
 
 def _load_dotenv() -> None:
@@ -60,7 +64,8 @@ SECTION_PATTERNS = {
         re.IGNORECASE,
     ),
     "LITIGATION": re.compile(
-        r"\boutstanding\s+litigation\s+and\s+material\s+developments\b", re.IGNORECASE
+        r"\b(?:outstanding\s+litigation\s+and\s+material\s+developments|summary\s+of\s+outstanding\s+litigation|legal\s+and\s+other\s+information)\b",
+        re.IGNORECASE,
     ),
 }
 
@@ -71,7 +76,20 @@ SECTION_WINDOW_PAGES = {
     "BASIS_FOR_ISSUE_PRICE": 7,
     "RISK_FACTORS": 5,
     "RESTATED_FINANCIALS": 8,
-    "LITIGATION": 6,
+    "LITIGATION": 8,
+}
+
+# Dedicated character budget weights per section (sum = 1.00) so verbose early chapters
+# cannot starve Restated Financials or Litigation.
+SECTION_BUDGET_WEIGHTS = {
+    "COVER": 0.05,
+    "THE_OFFER": 0.13,
+    "SUMMARY_FINANCIALS": 0.11,
+    "OBJECTS_OF_OFFER": 0.10,
+    "BASIS_FOR_ISSUE_PRICE": 0.14,
+    "RISK_FACTORS": 0.12,
+    "RESTATED_FINANCIALS": 0.21,
+    "LITIGATION": 0.14,
 }
 
 COMPACT_OUTPUT_TEMPLATE = """{
@@ -85,14 +103,23 @@ COMPACT_OUTPUT_TEMPLATE = """{
     "source_page": 1
   },
   "financials": [
-    {"fiscal_year": "FY24", "revenue_cr": 410.5, "pat_cr": 18.2, "total_debt_cr": 65.0, "source_page": 1},
-    {"fiscal_year": "FY25", "revenue_cr": 512.0, "pat_cr": 25.4, "total_debt_cr": 72.1, "source_page": 1},
-    {"fiscal_year": "FY26", "revenue_cr": 620.3, "pat_cr": 32.8, "total_debt_cr": 70.5, "source_page": 1}
+    {"fiscal_year": "FY24", "revenue_cr": 410.5, "pat_cr": 18.2, "non_current_borrowings_cr": 45.0, "current_borrowings_cr": 20.0, "total_debt_cr": 65.0, "source_page": 1, "balance_sheet_page": 1},
+    {"fiscal_year": "FY25", "revenue_cr": 512.0, "pat_cr": 25.4, "non_current_borrowings_cr": 50.1, "current_borrowings_cr": 22.0, "total_debt_cr": 72.1, "source_page": 1, "balance_sheet_page": 1},
+    {"fiscal_year": "FY26", "revenue_cr": 620.3, "pat_cr": 32.8, "non_current_borrowings_cr": 48.5, "current_borrowings_cr": 22.0, "total_debt_cr": 70.5, "source_page": 1, "balance_sheet_page": 1}
   ],
   "litigation": {
+    "parties_covered": ["Company", "Promoters", "Directors", "Subsidiaries"],
+    "coverage_note": "Covers litigation involving the Company, Promoters, Directors, and Subsidiaries per summary table",
     "company_cases_count": 4,
     "promoter_cases_count": 2,
+    "directors_cases_count": 1,
     "subsidiary_cases_count": 0,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 8.20,
+    "promoter_amount_cr": 3.10,
+    "directors_amount_cr": 1.15,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
     "total_amount_involved_cr": 12.45,
     "source_page": 1
   },
@@ -116,11 +143,27 @@ COMPACT_OUTPUT_TEMPLATE = """{
 }"""
 
 
+def _is_toc_page(text: str) -> bool:
+    """Return True if a front-matter page is a Table of Contents page."""
+    head = text[:600].lower()
+    if "table of contents" in head:
+        return True
+    toc_like_lines = 0
+    for line in text.splitlines():
+        clean = " ".join(line.split())
+        if re.search(r"(?:\.{2,}|\s)\d{1,3}\s*$", clean) and not re.search(r"\d+\.\d+", clean):
+            toc_like_lines += 1
+    return toc_like_lines >= 6
+
+
 def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     """
-    1. Check embedded PDF bookmarks (doc.get_toc()).
-    2. Scan early Table of Contents pages (pages 2-20) for chapter titles + page numbers.
-    3. Fall back to scanning body page headers.
+    Resolve 1-indexed PDF page numbers for target RHP/DRHP sections:
+    1. Embedded PDF bookmarks (doc.get_toc()), which store 1-indexed PDF page numbers.
+    2. Printed Table of Contents entries calibrated via printed-to-PDF page offset and
+       verified against actual body page headings (never treating raw printed page numbers
+       as PDF page numbers without heading verification).
+    3. Body page header scan starting after the Table of Contents pages.
     """
     total_pages = len(doc)
     detected: dict[str, int] = {}
@@ -135,31 +178,59 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
     except Exception:
         pass
 
-    toc_scan_limit = min(total_pages, 20)
+    toc_scan_limit = min(total_pages, 25)
+    toc_end_idx = 1
+    toc_printed_hints: dict[str, int] = {}
+
     for page_idx in range(1, toc_scan_limit):
-        if len(detected) == len(SECTION_PATTERNS):
-            break
         text = doc[page_idx].get_text("text")
+        if not _is_toc_page(text):
+            continue
+        toc_end_idx = page_idx + 1
         for line in text.splitlines():
             clean_line = " ".join(line.split())
-            page_match = re.search(r"(\d{1,4})\s*$", clean_line)
+            page_match = re.search(r"(?:\.{2,}|\s)(\d{1,4})\s*$", clean_line)
             if not page_match:
                 continue
-            target_pg = int(page_match.group(1))
-            if target_pg < 2 or target_pg > total_pages:
+            printed_pg = int(page_match.group(1))
+            if printed_pg < 1 or printed_pg > total_pages:
                 continue
             for sec_name, pattern in SECTION_PATTERNS.items():
-                if sec_name not in detected and pattern.search(clean_line):
-                    detected[sec_name] = target_pg
+                if sec_name not in toc_printed_hints and pattern.search(clean_line):
+                    toc_printed_hints[sec_name] = printed_pg
+
+    body_start_page = max(toc_end_idx + 1, 2)
+    learned_offsets: list[int] = []
+
+    def _page_has_section_heading(pdf_page: int, pattern: re.Pattern) -> bool:
+        if pdf_page < body_start_page or pdf_page > total_pages:
+            return False
+        page_text = doc[pdf_page - 1].get_text("text")
+        if pdf_page <= toc_scan_limit and _is_toc_page(page_text):
+            return False
+        lines = page_text.splitlines()[:25]
+        header_block = " ".join(" ".join(lines).split())
+        return bool(pattern.search(header_block))
+
+    for sec_name, printed_pg in toc_printed_hints.items():
+        if sec_name in detected:
+            continue
+        pattern = SECTION_PATTERNS[sec_name]
+        candidate_offsets = list(dict.fromkeys([*learned_offsets, 0, *range(1, 80), *range(-15, 0)]))
+        for offset in candidate_offsets:
+            cand_pdf_pg = printed_pg + offset
+            if _page_has_section_heading(cand_pdf_pg, pattern):
+                detected[sec_name] = cand_pdf_pg
+                if offset not in learned_offsets:
+                    learned_offsets.insert(0, offset)
+                break
 
     for sec_name, pattern in SECTION_PATTERNS.items():
         if sec_name in detected:
             continue
-        for page_idx in range(2, total_pages):
-            lines = doc[page_idx].get_text("text").splitlines()[:15]
-            header_block = " ".join(" ".join(lines).split())
-            if pattern.search(header_block):
-                detected[sec_name] = page_idx + 1
+        for pdf_pg in range(body_start_page, total_pages + 1):
+            if _page_has_section_heading(pdf_pg, pattern):
+                detected[sec_name] = pdf_pg
                 break
 
     return detected
@@ -167,54 +238,90 @@ def detect_section_pages(doc: fitz.Document) -> dict[str, int]:
 
 def build_sliced_context(doc: fitz.Document, max_chars: int = 92_000) -> str:
     """
-    Interleave pages across all detected chapters so late sections (Restated Financials,
-    Litigation) are never starved by early chapters, then emit selected pages in ascending order.
+    Slice key chapters with an isolated character budget per section and log any cut or
+    truncated pages so early verbose chapters cannot starve later sections.
     """
     total_pages = len(doc)
     detected = detect_section_pages(doc)
     print(f"Detected section start pages: {detected}")
 
-    section_buckets: list[list[int]] = [[p for p in range(1, min(total_pages + 1, 4))]]
+    sorted_starts = sorted(set(detected.values()))
+    first_detected = sorted_starts[0] if sorted_starts else (total_pages + 1)
+
+    section_pages: list[tuple[str, list[int]]] = [
+        ("COVER", [p for p in range(1, min(total_pages + 1, min(4, first_detected)))])
+    ]
     for sec_name, window in SECTION_WINDOW_PAGES.items():
         start_pg = detected.get(sec_name)
         if not start_pg:
             print(f"Warning: Could not locate section {sec_name}")
             continue
-        section_buckets.append(
-            [p for p in range(start_pg, min(total_pages + 1, start_pg + window))]
+        next_starts = [s for s in sorted_starts if s > start_pg]
+        end_bound = min(total_pages + 1, start_pg + window)
+        if next_starts:
+            end_bound = min(end_bound, next_starts[0])
+        section_pages.append((sec_name, list(range(start_pg, end_bound))))
+
+    if len(section_pages) == 1 and total_pages > 3:
+        section_pages.append(
+            ("FALLBACK_EARLY", [p for p in range(4, min(total_pages + 1, 20))])
         )
 
-    if len(section_buckets) == 1 and total_pages > 3:
-        section_buckets.append([p for p in range(4, min(total_pages + 1, 20))])
+    total_weight = (
+        sum(SECTION_BUDGET_WEIGHTS.get(sec_name, 0.12) for sec_name, _ in section_pages) or 1.0
+    )
 
-    interleaved_pages: list[int] = []
-    seen_pages: set[int] = set()
-    max_bucket_len = max((len(b) for b in section_buckets), default=0)
-    for offset in range(max_bucket_len):
-        for bucket in section_buckets:
-            if offset < len(bucket):
-                pg = bucket[offset]
-                if pg not in seen_pages:
-                    seen_pages.add(pg)
-                    interleaved_pages.append(pg)
+    selected_blocks: dict[int, str] = {}
 
-    selected_blocks: list[tuple[int, str]] = []
-    used_chars = 0
+    for sec_name, pages in section_pages:
+        weight = SECTION_BUDGET_WEIGHTS.get(sec_name, 0.12)
+        sec_budget = int(max_chars * (weight / total_weight))
+        sec_used = 0
+        cut_pages: list[int] = []
+        truncated_note: Optional[str] = None
 
-    for pg in interleaved_pages:
-        raw_text = doc[pg - 1].get_text("text").strip()
-        if not raw_text:
-            continue
-        block = f"\n--- [PAGE {pg}] ---\n{raw_text}\n"
-        if used_chars + len(block) > max_chars:
-            continue
-        selected_blocks.append((pg, block))
-        used_chars += len(block)
+        for pg in pages:
+            if pg in selected_blocks:
+                continue
+            raw_text = doc[pg - 1].get_text("text").strip()
+            if not raw_text:
+                continue
 
-    selected_blocks.sort(key=lambda item: item[0])
+            header = f"\n--- [PAGE {pg}] ---\n"
+            block = f"{header}{raw_text}\n"
+
+            if sec_used + len(block) <= sec_budget:
+                selected_blocks[pg] = block
+                sec_used += len(block)
+            elif sec_used == 0 and sec_budget > len(header) + 20:
+                keep_chars = sec_budget - len(header) - 1
+                trimmed_block = f"{header}{raw_text[:keep_chars].rstrip()}\n"
+                selected_blocks[pg] = trimmed_block
+                sec_used += len(trimmed_block)
+                truncated_note = (
+                    f"truncated page {pg} ({len(block)}->{len(trimmed_block)} chars)"
+                )
+            else:
+                cut_pages.append(pg)
+
+        if truncated_note or cut_pages:
+            parts = [
+                part
+                for part in (
+                    truncated_note,
+                    f"cut pages {cut_pages}" if cut_pages else None,
+                )
+                if part
+            ]
+            cut_msg = f"[Budget Cut] {sec_name}: {', '.join(parts)} (budget {sec_budget:,} chars)"
+            logger.warning(cut_msg)
+            print(cut_msg)
+
+    ordered_blocks = [block for _, block in sorted(selected_blocks.items())]
+    used_chars = sum(len(b) for b in ordered_blocks)
     est_tokens = used_chars // 4
-    print(f"Sliced {len(selected_blocks)}/{total_pages} pages (~{est_tokens:,} estimated tokens)")
-    return "".join(block for _, block in selected_blocks)
+    print(f"Sliced {len(ordered_blocks)}/{total_pages} pages (~{est_tokens:,} estimated tokens)")
+    return "".join(ordered_blocks)
 
 
 def _strip_json_fences(raw: str) -> str:
@@ -323,8 +430,8 @@ def extract_drhp_report(
 Rules:
 1. `company_name`: Full legal company name from the cover page{f' (hint: {company_name})' if company_name else ''}.
 2. `issue_structure`: `fresh_issue_cr` and `ofs_cr` in INR Crores (divide ₹ million by 10); integer `ofs_shares`; `ofs_percentage` = `round(ofs_cr / ((fresh_issue_cr or 0) + ofs_cr) * 100, 1)` when `ofs_cr` is known; `objects_summary` (3-6 concise bullets from Objects of the Offer, or `["100% Offer for Sale (Company receives no proceeds)"]` if pure OFS); `source_page` (integer).
-3. `financials`: Restated consolidated figures for each full fiscal year disclosed (e.g. FY24, FY25, FY26) with `revenue_cr`, `pat_cr`, `total_debt_cr` (total borrowings), and `source_page` (integer).
-4. `litigation`: From Outstanding Litigation summary table: `company_cases_count`, `promoter_cases_count`, `subsidiary_cases_count`, `total_amount_involved_cr` in INR Crores, and `source_page` (integer).
+3. `financials`: Restated consolidated figures for each full fiscal year disclosed (e.g. FY24, FY25, FY26) with `revenue_cr`, `pat_cr` (from Restated P&L, `source_page`), plus `non_current_borrowings_cr`, `current_borrowings_cr`, and `total_debt_cr` (= `non_current_borrowings_cr + current_borrowings_cr` from Restated Balance Sheet, `balance_sheet_page`). Leave any undisclosed value as null, never 0.
+4. `litigation`: Extract ONLY from the Outstanding Litigation summary table on `source_page`: `parties_covered` (exact list of party groups covered in the summary table, e.g. `["Company", "Promoters", "Directors", "Subsidiaries"]`), `coverage_note` (one sentence stating which parties the totals cover), case counts (`company_cases_count`, `promoter_cases_count`, `directors_cases_count`, `subsidiary_cases_count`, `group_companies_cases_count`), per-party quantifiable amounts in INR Crores (`company_amount_cr`, `promoter_amount_cr`, `directors_amount_cr`, `subsidiary_amount_cr`, `group_companies_amount_cr`), and `total_amount_involved_cr` (grand total from the summary table). Leave any party not in the summary table or undisclosed value as null, never 0.
 5. `valuation`: From "Basis for Issue Price" / "Basis for Offer Price": `issue_pe_upper` (at upper price band), `peer_avg_pe` (industry composite or average of listed peers), `peer_min_pe`, `peer_max_pe`, `ronw_pct` (Return on Net Worth % for latest full FY), `nav_per_share` (₹), and `source_page` (integer).
 6. `top_risk_factors`: 6 to 8 material business/operational/regulatory risks from the Risk Factors chapter (skip generic cover disclaimers). Keep each `detail` under 380 characters and cite integer `source_page`.
 

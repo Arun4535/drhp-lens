@@ -1,0 +1,137 @@
+{
+  "company_name": "Shriram Food Industry Limited",
+  "slug": "shriram-food-industry",
+  "filing_type": "RHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:35:14.218796+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 120.96,
+    "ofs_cr": 29.64,
+    "ofs_shares": 5200000,
+    "ofs_percentage": 19.7,
+    "objects_summary": [
+      "Repayment and/or pre-payment of certain borrowings availed by the Company from banks or financial institutions",
+      "General corporate purposes"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 666.05,
+      "pat_cr": 14.48,
+      "non_current_borrowings_cr": 22.99,
+      "current_borrowings_cr": 103.46,
+      "total_debt_cr": 126.45,
+      "source_page": 82,
+      "balance_sheet_page": 82
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 1359.45,
+      "pat_cr": 42.76,
+      "non_current_borrowings_cr": 26.39,
+      "current_borrowings_cr": 20016.21,
+      "total_debt_cr": 20042.6,
+      "source_page": 82,
+      "balance_sheet_page": 82
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 1346.15,
+      "pat_cr": 32.35,
+      "non_current_borrowings_cr": 40.35,
+      "current_borrowings_cr": 20940.5,
+      "total_debt_cr": 20980.85,
+      "source_page": 82,
+      "balance_sheet_page": 82
+    }
+  ],
+  "litigation": {
+    "parties_covered": [
+      "Company",
+      "Promoters",
+      "Directors",
+      "Subsidiaries"
+    ],
+    "coverage_note": "Covers outstanding litigation involving the Company, Promoters, Directors, and Subsidiaries as per the summary table in the RHP",
+    "company_cases_count": 146,
+    "promoter_cases_count": 1,
+    "directors_cases_count": 1,
+    "subsidiary_cases_count": 0,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 10.56,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": 0.2,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": 10.76,
+    "source_page": 369
+  },
+  "valuation": {
+    "issue_pe_upper": 14.81,
+    "peer_avg_pe": 10.88,
+    "peer_min_pe": 9.51,
+    "peer_max_pe": 11.66,
+    "ronw_pct": 20.02,
+    "nav_per_share": 21.13,
+    "source_page": 127
+  },
+  "top_risk_factors": [
+    {
+      "category": "Export Dependency",
+      "headline": "Revenue significantly dependent on export sales of rice, exposing the company to international market and regulatory risks",
+      "detail": "Over 89% of revenue from trading vertical is derived from exports; suspension of China registration in March 2026 may materially affect business, results of operations, and financial condition",
+      "source_page": 31
+    },
+    {
+      "category": "Procurement from Third-Party Processors",
+      "headline": "Reliance on third-party processors for rice supply poses quality and continuity risks",
+      "detail": "Company procures processed rice from third-party processors through agents and brokers; any adverse developments impacting procurement quality or continuity could affect revenue and operations",
+      "source_page": 32
+    },
+    {
+      "category": "Customer Concentration",
+      "headline": "Export exposure to China constitutes significant revenue share",
+      "detail": "Revenue from exports to China was \u20b922,335.79 lakhs (16.59% of revenue from operations in FY26); GACC suspension of Company's registration for export to China pending review",
+      "source_page": 127
+    },
+    {
+      "category": "Key Managerial Personnel Risk",
+      "headline": "Being the first public issue, there is no formal market for equity shares; listing performance uncertain",
+      "detail": "This being the first public issue of equity shares, there has been no formal market for the equity shares; listing price and trading sustainability after listing cannot be guaranteed",
+      "source_page": 1
+    },
+    {
+      "category": "Regulatory and Compliance Risk",
+      "headline": "GST audit pending; financial impact currently not ascertainable",
+      "detail": "For FY25 and FY24, audit under relevant GST laws is pending; any financial impact arising therefrom is currently not ascertainable",
+      "source_page": 288
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "issue_structure.fresh_issue_cr: value 120.96 Cr not verified in row 'fresh issue'",
+    "issue_structure.ofs_cr: value 29.64 Cr not verified in row 'offer for sale'",
+    "issue_structure.ofs_shares: 5200000 not found near OFS row",
+    "financials[FY24].revenue_cr: row label 'revenue from operations' not found on cited page",
+    "financials[FY24].pat_cr: row label 'profit after tax' not found on cited page",
+    "financials[FY24].non_current_borrowings_cr: non_current borrowings 22.99 Cr not verified on balance sheet for FY24",
+    "financials[FY24].current_borrowings_cr: current borrowings row not found on cited balance sheet page",
+    "financials[FY25].revenue_cr: row label 'revenue from operations' not found on cited page",
+    "financials[FY25].pat_cr: row label 'profit after tax' not found on cited page",
+    "financials[FY25].non_current_borrowings_cr: non_current borrowings 26.39 Cr not verified on balance sheet for FY25",
+    "financials[FY25].current_borrowings_cr: current borrowings row not found on cited balance sheet page",
+    "financials[FY26].revenue_cr: row label 'revenue from operations' not found on cited page",
+    "financials[FY26].pat_cr: row label 'profit after tax' not found on cited page",
+    "financials[FY26].current_borrowings_cr: current borrowings row not found on cited balance sheet page",
+    "litigation.parties_covered: party 'Subsidiaries' not found on cited page",
+    "litigation.company_cases_count: 146 not verified in company row",
+    "litigation.company_amount_cr: value 10.56 Cr not verified in row 'company'",
+    "litigation.promoter_cases_count: 1 not verified in promoter row",
+    "litigation.directors_cases_count: 1 not verified in directors row",
+    "litigation.directors_amount_cr: value 0.2 Cr not verified in row 'director'",
+    "litigation.subsidiary_cases_count: 0 not verified in subsidiary row",
+    "litigation.total_amount_involved_cr: value 10.76 Cr not verified in row 'total'"
+  ]
+}

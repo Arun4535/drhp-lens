@@ -9,7 +9,7 @@
     "ofs_shares": null,
     "ofs_percentage": null,
     "objects_summary": [
-      "Fresh Issue of 2,576,987,179 equity shares of face value ₹1 each aggregating to ₹3,350.00 Crores"
+      "Fresh Issue of 2,576,987,179 equity shares of face value \u20b91 each aggregating to \u20b93,350.00 Crores"
     ],
     "source_page": 1
   },
@@ -59,25 +59,25 @@
     {
       "category": "Acquisition Integration",
       "headline": "Risks from integration of acquired companies including G6 Hospitality",
-      "detail": "Acquired G6 Hospitality for ₹42,740.68 million, K&J Consulting for ₹7,548.62 million, and Key Flickers for ₹3,376.80 million; integration challenges may prevent realization of intended benefits.",
+      "detail": "Acquired G6 Hospitality for \u20b942,740.68 million, K&J Consulting for \u20b97,548.62 million, and Key Flickers for \u20b93,376.80 million; integration challenges may prevent realization of intended benefits.",
       "source_page": 39
     },
     {
       "category": "Profitability",
       "headline": "Profitability significantly increased by tax credits; may incur losses in future",
-      "detail": "Restated profit for Fiscal 2026 was ₹9,941.84 million, significantly increased by deferred tax credit of ₹(6,776.44) million; restated loss before tax was ₹(4,893.16) million for Fiscal 2025.",
+      "detail": "Restated profit for Fiscal 2026 was \u20b99,941.84 million, significantly increased by deferred tax credit of \u20b9(6,776.44) million; restated loss before tax was \u20b9(4,893.16) million for Fiscal 2025.",
       "source_page": 44
     },
     {
       "category": "Debt",
-      "headline": "Substantial indebtedness of ₹84,760.69 million as of September 30, 2026",
-      "detail": "Total borrowings of ₹84,760.69 million; gearing ratio ranged from 61.88% to 68.92%; debt covenants restrict business flexibility.",
+      "headline": "Substantial indebtedness of \u20b984,760.69 million as of September 30, 2026",
+      "detail": "Total borrowings of \u20b984,760.69 million; gearing ratio ranged from 61.88% to 68.92%; debt covenants restrict business flexibility.",
       "source_page": 70
     },
     {
       "category": "Litigation",
-      "headline": "CCI penalty of ₹1,688.00 million; appeal pending before NCLAT",
-      "detail": "CCI imposed penalty of ₹1,688.00 million on the Company for anti-competitive arrangement; Company has filed appeal before NCLAT which has been admitted.",
+      "headline": "CCI penalty of \u20b91,688.00 million; appeal pending before NCLAT",
+      "detail": "CCI imposed penalty of \u20b91,688.00 million on the Company for anti-competitive arrangement; Company has filed appeal before NCLAT which has been admitted.",
       "source_page": 73
     },
     {
@@ -95,15 +95,21 @@
     {
       "category": "Regulatory Compliance",
       "headline": "Delays in payment of statutory dues in the past",
-      "detail": "Delays in payment of TDS and other statutory dues; one instance of TDS delay of ₹0.06 million for 30 days in period ended March 31, 2025.",
+      "detail": "Delays in payment of TDS and other statutory dues; one instance of TDS delay of \u20b90.06 million for 30 days in period ended March 31, 2025.",
       "source_page": 79
     },
     {
       "category": "Related Party Transactions",
       "headline": "Related party transactions may involve conflicts of interest",
-      "detail": "Total RPT inflows of ₹2,452.76 million (8.50% of total income) and outflows of ₹1,452.96 million (5.04%) for the three months ended June 30, 2026.",
+      "detail": "Total RPT inflows of \u20b92,452.76 million (8.50% of total income) and outflows of \u20b91,452.96 million (5.04%) for the three months ended June 30, 2026.",
       "source_page": 80
     }
   ],
-  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY26].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY25].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY24].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "litigation.parties_covered: must specify which parties the litigation totals cover"
+  ]
 }

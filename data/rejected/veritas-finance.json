@@ -47,19 +47,19 @@
     {
       "category": "Credit Risk",
       "headline": "High exposure to first-time borrowers",
-      "detail": "As of September 30, 2026, 19.35% of Loans (AUM) consisted of loans to first-time borrowers; non-performing assets among these borrowers amounted to ₹624.12 million (3.06% of Loans (AUM) disbursed to first-time borrowers).",
+      "detail": "As of September 30, 2026, 19.35% of Loans (AUM) consisted of loans to first-time borrowers; non-performing assets among these borrowers amounted to \u20b9624.12 million (3.06% of Loans (AUM) disbursed to first-time borrowers).",
       "source_page": 28
     },
     {
       "category": "Asset Quality",
-      "headline": "Gross Carrying Amount – Loans – Stage 3 (NPAs)",
-      "detail": "Gross Carrying Amount – Loans – Stage 3 aggregated to ₹2,464.24 million as of September 30, 2026 (₹2,264.00 million as of March 31, 2026); DPD 90+ loans were 2.34% of total Loans (AUM).",
+      "headline": "Gross Carrying Amount \u2013 Loans \u2013 Stage 3 (NPAs)",
+      "detail": "Gross Carrying Amount \u2013 Loans \u2013 Stage 3 aggregated to \u20b92,464.24 million as of September 30, 2026 (\u20b92,264.00 million as of March 31, 2026); DPD 90+ loans were 2.34% of total Loans (AUM).",
       "source_page": 28
     },
     {
       "category": "Debt",
       "headline": "Substantial borrowings and lender concentration",
-      "detail": "Total borrowings as of September 30, 2026 were ₹89,089.69 million; five most significant lenders accounted for 35.59% and ten most significant lenders for 54.79% of total borrowings.",
+      "detail": "Total borrowings as of September 30, 2026 were \u20b989,089.69 million; five most significant lenders accounted for 35.59% and ten most significant lenders for 54.79% of total borrowings.",
       "source_page": 31
     },
     {
@@ -93,5 +93,11 @@
       "source_page": 44
     }
   ],
-  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY26].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY25].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY24].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "litigation.parties_covered: must specify which parties the litigation totals cover"
+  ]
 }

@@ -1,0 +1,145 @@
+{
+  "company_name": "Battery Smart Limited",
+  "slug": "battery-smart",
+  "filing_type": "DRHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:39:20.107670+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 1500.0,
+    "ofs_cr": 150.0,
+    "ofs_shares": null,
+    "ofs_percentage": 9.1,
+    "objects_summary": [
+      "Investment in Subsidiary UEPL for repayment/prepayment of outstanding borrowings including accrued interest and redemption of NCDs",
+      "Investment in Subsidiary UEPL for purchase of batteries",
+      "General corporate purposes"
+    ],
+    "source_page": 159
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 147.99,
+      "pat_cr": null,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": 426.39,
+      "total_debt_cr": 426.39,
+      "source_page": 30,
+      "balance_sheet_page": 89
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 237.2,
+      "pat_cr": null,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": 600.03,
+      "total_debt_cr": 600.03,
+      "source_page": 30,
+      "balance_sheet_page": 89
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 314.72,
+      "pat_cr": -280.08,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": 705.58,
+      "total_debt_cr": 705.58,
+      "source_page": 74,
+      "balance_sheet_page": 89
+    }
+  ],
+  "litigation": {
+    "parties_covered": [
+      "Company",
+      "Subsidiaries",
+      "Directors",
+      "Promoters",
+      "Key Managerial Personnel and Senior Management"
+    ],
+    "coverage_note": "Covers litigation involving the Company, Subsidiaries, Directors, Promoters, and Key Managerial Personnel/Senior Management as disclosed in the Outstanding Litigation section.",
+    "company_cases_count": 31,
+    "promoter_cases_count": null,
+    "directors_cases_count": 3,
+    "subsidiary_cases_count": 1,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 0.29,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": 1.03,
+    "subsidiary_amount_cr": 0.25,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": 1.56,
+    "source_page": 436
+  },
+  "valuation": {
+    "issue_pe_upper": null,
+    "peer_avg_pe": null,
+    "peer_min_pe": null,
+    "peer_max_pe": null,
+    "ronw_pct": -68.71,
+    "nav_per_share": 8.68,
+    "source_page": 177
+  },
+  "top_risk_factors": [
+    {
+      "category": "Supply Chain",
+      "headline": "Dependence on uninterrupted lithium-ion battery supply",
+      "detail": "Operations depend on continuous availability and pricing of lithium-ion batteries procured through Material Subsidiary UEPL. Supply disruption, price increases, financing constraints, or OEM issues could adversely affect business, financial condition, results of operations and cash flows.",
+      "source_page": 30
+    },
+    {
+      "category": "Audit Qualifications",
+      "headline": "Auditor modifications and emphasis of matter",
+      "detail": "Statutory auditors' reports included emphasis of matter on restatement of prior-period comparatives and modifications relating to audit trail feature in accounting software. Recurrence or additional qualifications may adversely affect reputation and investor perception.",
+      "source_page": 71
+    },
+    {
+      "category": "Regulatory Compliance",
+      "headline": "Past non-compliance with Companies Act provisions",
+      "detail": "Company issued Form PAS-4 before filing Form MGT-14, constituting inadvertent non-compliance with Section 42. Adjudication penalties were levied on Company and Promoters; one Company penalty remains unpaid. Future actions may adversely affect reputation and financial condition.",
+      "source_page": 71
+    },
+    {
+      "category": "Asset Impairment",
+      "headline": "Impairment or non-recovery of battery and infrastructure assets",
+      "detail": "Business requires significant capital investment in batteries and replacement infrastructure. Under-utilisation, damage, obsolescence, or lower recoverable values may require impairment charges or write-downs, adversely affecting financial condition and results of operations.",
+      "source_page": 71
+    },
+    {
+      "category": "Pricing History",
+      "headline": "Past share issuances may be below Offer Price",
+      "detail": "Company issued Equity Shares and Preference Shares in preceding 12 months at prices that may be lower than the Offer Price, including CCPS at \u20b954,407 per CCPS. Past issuance prices are not indicative of the Offer Price or future market price.",
+      "source_page": 72
+    },
+    {
+      "category": "Offer Proceeds",
+      "headline": "Company will not receive proceeds from Offer for Sale",
+      "detail": "Offer includes an Offer for Sale by Selling Shareholders. Company will not receive any proceeds from the Offer for Sale; proceeds will be paid to Selling Shareholders after deducting applicable Offer expenses.",
+      "source_page": 72
+    },
+    {
+      "category": "Dividends",
+      "headline": "Ability to pay dividends is not assured",
+      "detail": "Future dividends depend on earnings, financial condition, cash flows, working capital, capital expenditure, and financing terms. Company cannot assure sufficient revenues to cover operating expenses or pay dividends in future.",
+      "source_page": 72
+    },
+    {
+      "category": "Third-Party Report",
+      "headline": "Reliance on paid RedSeer Report",
+      "detail": "DRHP includes information from a paid RedSeer Report commissioned by Company. Report is subject to limitations and subjective assumptions and is not a recommendation to invest; undue reliance may be risky.",
+      "source_page": 73
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY24].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY25].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY26].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "litigation.company_cases_count: 31 not verified in company row",
+    "litigation.company_amount_cr: value 0.29 Cr not verified in row 'company'",
+    "litigation.directors_cases_count: 3 not verified in directors row",
+    "litigation.directors_amount_cr: value 1.03 Cr not verified in row 'director'",
+    "litigation.subsidiary_cases_count: 1 not verified in subsidiary row",
+    "litigation.subsidiary_amount_cr: value 0.25 Cr not verified in row 'subsidiar'",
+    "litigation.total_amount_involved_cr: value 1.56 Cr not verified in row 'total'"
+  ]
+}

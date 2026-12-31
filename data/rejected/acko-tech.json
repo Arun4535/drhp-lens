@@ -9,8 +9,8 @@
     "ofs_shares": 19000000,
     "ofs_percentage": null,
     "objects_summary": [
-      "Investment in Subsidiaries AGIL and ALIL for augmentation of capital base and maintenance of current solvency levels: ₹8,000.00 million",
-      "Expenditure towards payment of salaries for product engineering, AI and technology development team: ₹1,500.00 million",
+      "Investment in Subsidiaries AGIL and ALIL for augmentation of capital base and maintenance of current solvency levels: \u20b98,000.00 million",
+      "Expenditure towards payment of salaries for product engineering, AI and technology development team: \u20b91,500.00 million",
       "Funding inorganic growth through unidentified acquisitions and general corporate purposes: amount to be finalized"
     ],
     "source_page": 164
@@ -49,7 +49,7 @@
     {
       "category": "Losses",
       "headline": "Consistent losses in recent fiscals",
-      "detail": "Company incurred loss of ₹(4,246.97) million in FY24, ₹(3,217.95) million in FY25, ₹(2,259.33) million in FY26 and ₹(1,141.50) million in six months ended Sep 30, 2026.",
+      "detail": "Company incurred loss of \u20b9(4,246.97) million in FY24, \u20b9(3,217.95) million in FY25, \u20b9(2,259.33) million in FY26 and \u20b9(1,141.50) million in six months ended Sep 30, 2026.",
       "source_page": 35
     },
     {
@@ -67,7 +67,7 @@
     {
       "category": "Regulatory",
       "headline": "IRDAI inspections and penalties against subsidiaries",
-      "detail": "IRDAI imposed penalty of ₹10.00 million on AGIL dated May 19, 2025 for outsourcing violations; AGIL appealed before SAT. Multiple show cause notices pending.",
+      "detail": "IRDAI imposed penalty of \u20b910.00 million on AGIL dated May 19, 2025 for outsourcing violations; AGIL appealed before SAT. Multiple show cause notices pending.",
       "source_page": 40
     },
     {
@@ -103,9 +103,12 @@
     {
       "category": "Litigation",
       "headline": "Outstanding litigation involving company, directors and subsidiaries",
-      "detail": "Against subsidiaries: 7 tax, 3 regulatory and 2 other material proceedings involving aggregate ₹4,198.56 million; against company: 6 tax proceedings involving ₹9.29 million.",
+      "detail": "Against subsidiaries: 7 tax, 3 regulatory and 2 other material proceedings involving aggregate \u20b94,198.56 million; against company: 6 tax proceedings involving \u20b99.29 million.",
       "source_page": 48
     }
   ],
-  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "litigation.parties_covered: must specify which parties the litigation totals cover"
+  ]
 }

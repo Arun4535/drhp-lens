@@ -1,0 +1,100 @@
+{
+  "company_name": "Fareye Technologies Limited",
+  "slug": "fareye-technologies",
+  "filing_type": "DRHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:40:40.937425+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": null,
+    "ofs_cr": null,
+    "ofs_shares": 48179907,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "100% Offer for Sale (Company receives no proceeds)"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 157.165,
+      "pat_cr": -89.179,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 87,
+      "balance_sheet_page": 86
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 197.932,
+      "pat_cr": -52.127,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 87,
+      "balance_sheet_page": 86
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 246.583,
+      "pat_cr": -9.412,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 87,
+      "balance_sheet_page": 86
+    }
+  ],
+  "litigation": {
+    "parties_covered": [
+      "Company"
+    ],
+    "coverage_note": "Tax proceedings summary table covers the Company only; subsidiary litigation is disclosed separately without a party-wise summary table.",
+    "company_cases_count": 3,
+    "promoter_cases_count": null,
+    "directors_cases_count": null,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": 0.277,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": null,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": 0.277,
+    "source_page": 459
+  },
+  "valuation": {
+    "issue_pe_upper": null,
+    "peer_avg_pe": null,
+    "peer_min_pe": null,
+    "peer_max_pe": null,
+    "ronw_pct": -3.46,
+    "nav_per_share": null,
+    "source_page": 162
+  },
+  "top_risk_factors": [
+    {
+      "category": "Financial Performance",
+      "headline": "History of losses and negative operating cash flows",
+      "detail": "Company incurred losses and used cash in operating activities in FY24, FY25 and FY26; despite restated profit in Q1 FY27, operating cash flow remained negative. No assurance of sustained profitability or positive operating cash flows.",
+      "source_page": 34
+    },
+    {
+      "category": "Customer Concentration",
+      "headline": "Dependence on Enterprise Customers",
+      "detail": "75.47% and 72.52% of revenue from operations for Q1 FY27 and FY26 respectively derived from Enterprise Customers. Loss, reduction, termination or non-renewal of contracts with one or more Enterprise Customers could materially adversely affect business.",
+      "source_page": 35
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY24].revenue_cr: value 157.165 Cr not verified in row 'revenue from operations' for FY24",
+    "financials[FY24].pat_cr: value -89.179 Cr not verified in row 'profit after tax' for FY24",
+    "financials[FY25].revenue_cr: value 197.932 Cr not verified in row 'revenue from operations' for FY25",
+    "financials[FY25].pat_cr: value -52.127 Cr not verified in row 'profit after tax' for FY25",
+    "financials[FY26].pat_cr: value -9.412 Cr not verified in row 'profit after tax' for FY26",
+    "litigation.company_cases_count: 3 not verified in company row",
+    "litigation.company_amount_cr: value 0.277 Cr not verified in row 'company'"
+  ]
+}

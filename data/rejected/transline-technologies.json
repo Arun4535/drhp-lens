@@ -1,0 +1,100 @@
+{
+  "company_name": "Transline Technologies Limited",
+  "slug": "transline-technologies",
+  "filing_type": "RHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:34:05.513537+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 0.0,
+    "ofs_cr": 429.07,
+    "ofs_shares": 16191500,
+    "ofs_percentage": 100.0,
+    "objects_summary": [
+      "100% Offer for Sale (Company receives no proceeds)"
+    ],
+    "source_page": 1
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 225.89,
+      "pat_cr": 35.47,
+      "non_current_borrowings_cr": 9.29,
+      "current_borrowings_cr": 32.14,
+      "total_debt_cr": 41.43,
+      "source_page": 280,
+      "balance_sheet_page": 279
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 371.08,
+      "pat_cr": 48.33,
+      "non_current_borrowings_cr": 6.26,
+      "current_borrowings_cr": 79.82,
+      "total_debt_cr": 86.08,
+      "source_page": 280,
+      "balance_sheet_page": 279
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 488.46,
+      "pat_cr": 70.28,
+      "non_current_borrowings_cr": 7.02,
+      "current_borrowings_cr": 103.69,
+      "total_debt_cr": 110.71,
+      "source_page": 280,
+      "balance_sheet_page": 279
+    }
+  ],
+  "litigation": {
+    "parties_covered": [],
+    "coverage_note": null,
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "directors_cases_count": null,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": null,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": null,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": null,
+    "source_page": 1
+  },
+  "valuation": {
+    "issue_pe_upper": 33.8,
+    "peer_avg_pe": 235.92,
+    "peer_min_pe": 16.41,
+    "peer_max_pe": 494.83,
+    "ronw_pct": 32.87,
+    "nav_per_share": 27.78,
+    "source_page": 125
+  },
+  "top_risk_factors": [
+    {
+      "category": "Government Customer Concentration",
+      "headline": "Revenue and order book concentrated in government customers",
+      "detail": "Government customers contributed 13.77% in Q1 FY27, 27.47% in FY26, 66.03% in FY25 and 64.31% in FY24 of revenue from operations; as of June 30, 2026, 93.34% of the \u20b91,535.79 million Order Book was attributable to Government Customers.",
+      "source_page": 22
+    },
+    {
+      "category": "Supplier Dependence",
+      "headline": "Dependence on third-party suppliers for equipment and software",
+      "detail": "Company does not manufacture products deployed in video surveillance and biometrics business and relies on third parties for CCTV cameras, biometric devices and IT infrastructure; failure to deliver in required quantities, on time or to specifications could affect business and project schedules.",
+      "source_page": 23
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "issue_structure.fresh_issue_cr: value 0.0 Cr not verified in row 'fresh issue'",
+    "issue_structure.ofs_cr: value 429.07 Cr not verified in row 'offer for sale'",
+    "financials[FY24].revenue_cr: value 225.89 Cr not verified in row 'revenue from operations' for FY24",
+    "financials[FY24].pat_cr: value 35.47 Cr not verified in row 'profit after tax' for FY24",
+    "financials[FY24].non_current_borrowings_cr: non_current borrowings row not found on cited balance sheet page",
+    "financials[FY24].current_borrowings_cr: current borrowings 32.14 Cr not verified on balance sheet for FY24",
+    "financials[FY25].non_current_borrowings_cr: non_current borrowings row not found on cited balance sheet page",
+    "financials[FY25].current_borrowings_cr: current borrowings 79.82 Cr not verified on balance sheet for FY25",
+    "financials[FY26].non_current_borrowings_cr: non_current borrowings row not found on cited balance sheet page"
+  ]
+}

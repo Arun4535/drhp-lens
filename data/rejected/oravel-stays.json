@@ -9,7 +9,7 @@
     "ofs_shares": null,
     "ofs_percentage": null,
     "objects_summary": [
-      "Fresh Issue of 2,576,987,179 equity shares of face value ₹1 each aggregating to ₹33,500.00 million"
+      "Fresh Issue of 2,576,987,179 equity shares of face value \u20b91 each aggregating to \u20b933,500.00 million"
     ],
     "source_page": 1
   },
@@ -54,25 +54,25 @@
     {
       "category": "Acquisition Integration",
       "headline": "Integration risks from acquired companies including G6 Hospitality",
-      "detail": "In Fiscal 2025, the Company acquired G6 Hospitality for ₹42,740.68 million and K&J Consulting for ₹7,548.62 million, and in Fiscal 2026 acquired Key Flickers for ₹3,376.80 million. Integration involves operational, cultural and regulatory challenges and may not yield intended synergies.",
+      "detail": "In Fiscal 2025, the Company acquired G6 Hospitality for \u20b942,740.68 million and K&J Consulting for \u20b97,548.62 million, and in Fiscal 2026 acquired Key Flickers for \u20b93,376.80 million. Integration involves operational, cultural and regulatory challenges and may not yield intended synergies.",
       "source_page": 39
     },
     {
       "category": "Debt",
-      "headline": "Substantial indebtedness of ₹84,760.69 million as of September 30, 2026",
-      "detail": "As of September 30, 2026, total borrowings were ₹84,760.69 million. Gearing Ratio was 61.88%, 66.16%, 62.57%, 68.92% and 68.71% as of June 30, 2026 and June 30, 2025, and March 31, 2026, 2025 and 2024, respectively.",
+      "headline": "Substantial indebtedness of \u20b984,760.69 million as of September 30, 2026",
+      "detail": "As of September 30, 2026, total borrowings were \u20b984,760.69 million. Gearing Ratio was 61.88%, 66.16%, 62.57%, 68.92% and 68.71% as of June 30, 2026 and June 30, 2025, and March 31, 2026, 2025 and 2024, respectively.",
       "source_page": 71
     },
     {
       "category": "Litigation",
-      "headline": "CCI penalty of ₹1,688.00 million under Competition Act",
-      "detail": "CCI imposed a penalty of ₹1,688.00 million on the Company for anti-competitive arrangement. The Company has filed an appeal before the National Company Law Appellate Tribunal.",
+      "headline": "CCI penalty of \u20b91,688.00 million under Competition Act",
+      "detail": "CCI imposed a penalty of \u20b91,688.00 million on the Company for anti-competitive arrangement. The Company has filed an appeal before the National Company Law Appellate Tribunal.",
       "source_page": 73
     },
     {
       "category": "Losses",
       "headline": "Profitability significantly increased by deferred tax credits; may incur losses",
-      "detail": "Restated profit for Fiscal 2026 was ₹9,941.84 million, increased by deferred tax credit of ₹(6,776.44) million. Restated loss before tax was ₹(4,893.16) million for Fiscal 2025.",
+      "detail": "Restated profit for Fiscal 2026 was \u20b99,941.84 million, increased by deferred tax credit of \u20b9(6,776.44) million. Restated loss before tax was \u20b9(4,893.16) million for Fiscal 2025.",
       "source_page": 43
     },
     {
@@ -94,5 +94,11 @@
       "source_page": 42
     }
   ],
-  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice."
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY26].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY25].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "financials[FY24].total_debt_cr: requires non_current_borrowings_cr, current_borrowings_cr, and total_debt_cr from restated balance sheet",
+    "litigation.parties_covered: must specify which parties the litigation totals cover"
+  ]
 }

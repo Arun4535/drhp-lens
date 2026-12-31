@@ -1,0 +1,120 @@
+{
+  "company_name": "Acko Technology & Services Limited",
+  "slug": "acko-technology-services",
+  "filing_type": "DRHP",
+  "board": "Mainboard",
+  "extracted_at": "2026-12-31T16:42:07.806678+00:00",
+  "issue_structure": {
+    "fresh_issue_cr": 1250.0,
+    "ofs_cr": null,
+    "ofs_shares": 19000000,
+    "ofs_percentage": null,
+    "objects_summary": [
+      "Investment in Subsidiaries AGIL and ALIL for augmentation of capital base and maintenance of current solvency levels",
+      "Expenditure towards payment of salaries for the product engineering, AI and technology development team",
+      "Funding inorganic growth through unidentified acquisitions and general corporate purposes"
+    ],
+    "source_page": 90
+  },
+  "financials": [
+    {
+      "fiscal_year": "FY24",
+      "revenue_cr": 1536.71,
+      "pat_cr": -424.7,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 35,
+      "balance_sheet_page": null
+    },
+    {
+      "fiscal_year": "FY25",
+      "revenue_cr": 1972.58,
+      "pat_cr": -321.8,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 35,
+      "balance_sheet_page": null
+    },
+    {
+      "fiscal_year": "FY26",
+      "revenue_cr": 2611.69,
+      "pat_cr": -225.93,
+      "non_current_borrowings_cr": null,
+      "current_borrowings_cr": null,
+      "total_debt_cr": null,
+      "source_page": 35,
+      "balance_sheet_page": null
+    }
+  ],
+  "litigation": {
+    "parties_covered": [],
+    "coverage_note": null,
+    "company_cases_count": null,
+    "promoter_cases_count": null,
+    "directors_cases_count": null,
+    "subsidiary_cases_count": null,
+    "group_companies_cases_count": null,
+    "company_amount_cr": null,
+    "promoter_amount_cr": null,
+    "directors_amount_cr": null,
+    "subsidiary_amount_cr": null,
+    "group_companies_amount_cr": null,
+    "total_amount_involved_cr": null,
+    "source_page": 1
+  },
+  "valuation": {
+    "issue_pe_upper": null,
+    "peer_avg_pe": 51.44,
+    "peer_min_pe": 16.24,
+    "peer_max_pe": 103.3,
+    "ronw_pct": -12.06,
+    "nav_per_share": 133.21,
+    "source_page": 177
+  },
+  "top_risk_factors": [
+    {
+      "category": "Continuing Losses",
+      "headline": "Company has incurred losses in recent periods",
+      "detail": "Restated loss was \u20b94,246.97 million in FY24, \u20b93,217.95 million in FY25, \u20b92,259.33 million in FY26 and \u20b91,141.50 million in six months ended September 30, 2026; continued losses may affect cash flows and growth plans.",
+      "source_page": 35
+    },
+    {
+      "category": "Regulatory Compliance",
+      "headline": "Subsidiary AGIL received IRDAI penalty and show cause notices",
+      "detail": "IRDAI imposed a \u20b910.00 million penalty on AGIL on May 19, 2025; appeal pending before SAT. IRDAI also issued a show cause notice dated February 12, 2026 alleging social-sector shortfall for FY25; matter pending.",
+      "source_page": 669
+    },
+    {
+      "category": "Group Company Disclosure",
+      "headline": "Coverfox has not consented to group company classification",
+      "detail": "Company sought SEBI exemption from classifying Coverfox as a group company because Coverfox has not responded, no consent or confirmations are available, and arbitration is pending; unable to determine material litigation impact.",
+      "source_page": 667
+    },
+    {
+      "category": "Regulatory Forbearance",
+      "headline": "AGIL incurred expenses of management above IRDAI limits",
+      "detail": "AGIL sought forbearance for EOM limits; IRDAI rejected the FY25 request and warned/directed no new places of business for six months; FY26 request pending; EOM exceeded limits as of September 30, 2026.",
+      "source_page": 373
+    },
+    {
+      "category": "Trademark Litigation",
+      "headline": "Company is involved in trademark rectification and infringement proceedings",
+      "detail": "Company filed rectification applications and a commercial IP suit against third parties using 'ACKO' marks; proceedings pending before High Courts of Gujarat, Bombay and Madras.",
+      "source_page": 668
+    },
+    {
+      "category": "Third-Party Industry Data",
+      "headline": "Industry data relies on commissioned 1Lattice Report",
+      "detail": "Risk factor notes certain sections contain information from the 1Lattice Report exclusively commissioned and paid for by the Company; reliance on such information is subject to inherent risks.",
+      "source_page": 34
+    }
+  ],
+  "disclaimer": "Automated factual extraction from public SEBI filings for informational purposes only. Not SEBI-registered investment advice.",
+  "validation_errors": [
+    "financials[FY24].pat_cr: row label 'profit after tax' not found on cited page",
+    "financials[FY25].pat_cr: row label 'profit after tax' not found on cited page",
+    "financials[FY26].pat_cr: row label 'profit after tax' not found on cited page"
+  ]
+}
